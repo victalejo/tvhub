@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Control TV">
+<meta name="theme-color" content="#0b0d12">
+<link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="manifest" href="/static/manifest.json">
+<title>Control TV</title>
+<style>
+  :root { --bg: #0b0d12; --card: #171a22; --card2: #20242f; --fg: #f2f4f8;
+    --muted: #8a93a6; --accent: #4f8cff; --danger: #ff5c5c; }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--fg); height: 100%;
+    font-family: -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+    overscroll-behavior: none; }
+  body { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 20px; }
+  #status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  #dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  #dot.on { background: #3ddc84; }
+  .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .app { border: 0; border-radius: 14px; padding: 14px 6px; color: #fff; font: 600 14px/1 inherit; }
+  .tabs { display: flex; background: var(--card); border-radius: 12px; padding: 4px; }
+  .tabs button { flex: 1; border: 0; background: none; color: var(--muted); padding: 9px; border-radius: 9px; font: 600 14px inherit; }
+  .tabs button.active { background: var(--card2); color: var(--fg); }
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+  .dpad { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 4px auto;
+    border-radius: 50%; background: var(--card); }
+  .dpad button { position: absolute; border: 0; background: none; color: var(--fg); font-size: 26px; }
+  .dpad .up { top: 0; left: 30%; width: 40%; height: 30%; }
+  .dpad .down { bottom: 0; left: 30%; width: 40%; height: 30%; }
+  .dpad .left { left: 0; top: 30%; width: 30%; height: 40%; }
+  .dpad .right { right: 0; top: 30%; width: 30%; height: 40%; }
+  .dpad .ok { top: 30%; left: 30%; width: 40%; height: 40%; border-radius: 50%;
+    background: var(--card2); font: 700 18px inherit; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .btn { border: 0; border-radius: 14px; background: var(--card); color: var(--fg);
+    padding: 16px 4px; font: 600 15px inherit; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; }
+  .btn small { color: var(--muted); font-size: 11px; font-weight: 500; }
+  button:active, .btn:active { filter: brightness(1.5); transform: scale(.97); }
+  #pad { height: 46vh; max-height: 360px; border-radius: 18px; background: var(--card);
+    display: flex; align-items: center; justify-content: center; color: var(--muted);
+    font-size: 13px; text-align: center; padding: 20px; touch-action: none; }
+  .kb { display: flex; gap: 8px; }
+  .kb input { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--card2);
+    border-radius: 12px; color: var(--fg); padding: 13px; font-size: 16px; }
+  .kb button { border: 0; border-radius: 12px; background: var(--accent); color: #fff; padding: 0 16px; font: 600 15px inherit; }
+  #toast { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom));
+    background: var(--danger); color: #fff; padding: 12px; border-radius: 12px; font-size: 14px;
+    text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Control TV</h1>
+  <div id="status"><span id="dot"></span><span id="statusText">Conectando…</span></div>
+</header>
+
+<div class="apps" id="apps"></div>
+
+<div class="tabs">
+  <button class="active" data-tab="nav">Control</button>
+  <button data-tab="mouse">Trackpad</button>
+</div>
+
+<section class="panel active" id="nav">
+  <div class="dpad">
+    <button class="up" data-key="up" aria-label="Arriba">▲</button>
+    <button class="left" data-key="left" aria-label="Izquierda">◀</button>
+    <button class="ok" data-key="ok">OK</button>
+    <button class="right" data-key="right" aria-label="Derecha">▶</button>
+    <button class="down" data-key="down" aria-label="Abajo">▼</button>
+  </div>
+  <div class="row">
+    <button class="btn" data-key="back">↩<small>Atrás</small></button>
+    <button class="btn" data-key="home">⌂<small>Inicio</small></button>
+    <button class="btn" data-key="playpause">⏯<small>Play/Pausa</small></button>
+  </div>
+  <div class="row">
+    <button class="btn" data-vol="down">−<small>Volumen</small></button>
+    <button class="btn" data-vol="mute"><span id="volIcon">🔇</span><small id="volText">Silencio</small></button>
+    <button class="btn" data-vol="up">+<small>Volumen</small></button>
+  </div>
+</section>
+
+<section class="panel" id="mouse">
+  <div id="pad">Desliza para mover el puntero · toca para hacer clic · dos dedos para desplazar</div>
+  <div class="row">
+    <button class="btn" data-key="back">↩<small>Atrás</small></button>
+    <button class="btn" data-key="playpause">⏯<small>Play/Pausa</small></button>
+    <button class="btn" data-key="home">⌂<small>Inicio</small></button>
+  </div>
+</section>
+
+<form class="kb" id="kb">
+  <input id="kbInput" type="text" placeholder="Escribir en la TV…" autocomplete="off" enterkeyhint="send">
+  <button type="submit">Enviar</button>
+</form>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  let ws, retry = 0, toastTimer;
+  const session = new URLSearchParams(location.search).get('s') || '';
+  const auth = session ? '?s=' + encodeURIComponent(session) : '';
+  const dot = document.getElementById('dot');
+  const statusText = document.getElementById('statusText');
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function showVolume(v) {
+    if (!v) return;
+    document.getElementById('volIcon').textContent = v.muted ? '🔇' : '🔊';
+    document.getElementById('volText').textContent = v.muted ? 'Silencio' : `${v.percent}%`;
+  }
+
+  function setStatus(on) {
+    dot.classList.toggle('on', on);
+    statusText.textContent = on ? 'Conectado' : 'Sin conexión';
+  }
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws${auth}`);
+    ws.onopen = () => { retry = 0; setStatus(true); };
+    ws.onmessage = (e) => {
+      let d; try { d = JSON.parse(e.data); } catch (_) { return; }
+      if (d.error) toast(d.error);
+      if (d.volume) showVolume(d.volume);
+    };
+    ws.onclose = () => {
+      setStatus(false);
+      setTimeout(connect, Math.min(1000 * 2 ** retry++, 8000));
+    };
+  }
+
+  function send(msg) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+    else toast('Sin conexión con la TV');
+  }
+
+  // Botones con repetición al mantener presionado (flechas)
+  document.querySelectorAll('[data-key]').forEach((b) => {
+    let hold;
+    const k = b.dataset.key;
+    const repeatable = ['up', 'down', 'left', 'right'].includes(k);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      send({ t: 'key', k });
+      if (repeatable) hold = setTimeout(function rep() { send({ t: 'key', k }); hold = setTimeout(rep, 120); }, 450);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(hold)));
+  });
+  document.querySelectorAll('[data-vol]').forEach((b) =>
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); send({ t: 'vol', d: b.dataset.vol }); }));
+
+  // Pestañas
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
+  }));
+
+  // Apps
+  fetch('/api/apps' + auth).then(r => r.json()).then(({ apps }) => {
+    const box = document.getElementById('apps');
+    for (const a of apps) {
+      const b = document.createElement('button');
+      b.className = 'app'; b.textContent = a.name;
+      b.style.background = a.color;
+      b.addEventListener('click', () => send({ t: 'app', id: a.id }));
+      box.appendChild(b);
+    }
+  }).catch(() => toast('No se pudieron cargar las apps'));
+
+  // Trackpad
+  const pad = document.getElementById('pad');
+  const SPEED = 2.2;
+  let last = null, moved = 0, start = 0, fingers = 0, pending = { dx: 0, dy: 0 }, raf = 0;
+  function flush() {
+    raf = 0;
+    if (pending.dx || pending.dy) {
+      send({ t: 'move', dx: Math.round(pending.dx), dy: Math.round(pending.dy) });
+      pending = { dx: 0, dy: 0 };
+    }
+  }
+  pad.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    fingers = e.touches.length;
+    const t = e.touches[0];
+    last = { x: t.clientX, y: t.clientY }; moved = 0; start = Date.now();
+  }, { passive: false });
+  pad.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    const t = e.touches[0];
+    const dx = t.clientX - last.x, dy = t.clientY - last.y;
+    last = { x: t.clientX, y: t.clientY };
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (e.touches.length >= 2) { send({ t: 'scroll', dy: Math.round(-dy * 4) }); return; }
+    pending.dx += dx * SPEED; pending.dy += dy * SPEED;
+    if (!raf) raf = requestAnimationFrame(flush);
+  }, { passive: false });
+  pad.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 0 && fingers === 1 && moved < 8 && Date.now() - start < 300) send({ t: 'click' });
+  }, { passive: false });
+
+  // Teclado
+  document.getElementById('kb').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('kbInput');
+    if (input.value) send({ t: 'text', s: input.value });
+    send({ t: 'key', k: 'enter' });
+    input.value = '';
+  });
+
+  connect();
+})();
+</script>
+</body>
+</html>

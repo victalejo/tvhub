@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TV Hub</title>
+<style>
+  :root { --bg: #0b0d12; --fg: #f2f4f8; --muted: #8a93a6; --focus: #ffffff; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; cursor: none; }
+  body { display: flex; flex-direction: column; padding: 6vh 6vw; }
+  header { display: flex; justify-content: space-between; align-items: baseline; }
+  h1 { font-size: 3.2vw; font-weight: 700; letter-spacing: -.02em; }
+  #clock { font-size: 3vw; font-weight: 300; font-variant-numeric: tabular-nums; }
+  #date { color: var(--muted); font-size: 1.4vw; margin-top: .6vh; }
+  main { flex: 1; display: flex; align-items: center; }
+  .grid { display: flex; gap: 3vw; }
+  .tile { width: 22vw; aspect-ratio: 16/9; border-radius: 1.4vw; border: 0;
+    display: flex; align-items: flex-end; padding: 1.6vw; font: inherit;
+    font-size: 2.2vw; font-weight: 700; color: #fff; cursor: none;
+    transform: scale(.94); opacity: .75; outline: none;
+    transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease; }
+  .tile:focus { transform: scale(1); opacity: 1; box-shadow: 0 0 0 .35vw var(--focus), 0 2vw 4vw rgba(0,0,0,.6); }
+  footer { color: var(--muted); font-size: 1.2vw; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Inicio</h1><div id="date"></div></div>
+  <div id="clock"></div>
+</header>
+<main><div class="grid" id="grid"></div></main>
+<footer>Usa el control del celular · ← → para elegir · OK para abrir</footer>
+<script>
+  const grid = document.getElementById('grid');
+  const fmtT = new Intl.DateTimeFormat('es', { hour: 'numeric', minute: '2-digit' });
+  const fmtD = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent = fmtT.format(now);
+    document.getElementById('date').textContent = fmtD.format(now);
+  }
+  tick(); setInterval(tick, 10000);
+
+  function launch(id) {
+    fetch('/api/launch/' + encodeURIComponent(id), { method: 'POST' }).catch(() => {});
+  }
+
+  fetch('/api/apps').then(r => r.json()).then(({ apps }) => {
+    for (const a of apps) {
+      const b = document.createElement('button');
+      b.className = 'tile';
+      b.textContent = a.name;
+      b.style.background = `linear-gradient(135deg, ${a.color}, #111)`;
+      b.addEventListener('click', () => launch(a.id));
+      grid.appendChild(b);
+    }
+    const last = sessionStorage.getItem('tvhub-focus');
+    (grid.children[Number(last) || 0] || grid.firstChild)?.focus();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tiles = [...grid.children];
+    let i = tiles.indexOf(document.activeElement);
+    if (i < 0) i = 0;
+    if (e.key === 'ArrowRight') i = Math.min(i + 1, tiles.length - 1);
+    else if (e.key === 'ArrowLeft') i = Math.max(i - 1, 0);
+    else if (e.key === 'Enter') { tiles[i]?.click(); e.preventDefault(); return; }
+    else return;
+    e.preventDefault();
+    tiles[i]?.focus();
+    try { sessionStorage.setItem('tvhub-focus', String(i)); } catch (_) {}
+  });
+</script>
+</body>
+</html>

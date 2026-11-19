@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tvhub"
+dynamic = ["version"]
+description = "Smart TV casero para Raspberry Pi: inicio en la TV y control remoto desde el celular"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.9"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-cov", "ruff"]
+
+[project.scripts]
+tvhub = "tvhub.server:main"
+
+[tool.setuptools]
+packages = ["tvhub"]
+
+[tool.setuptools.dynamic]
+version = { attr = "tvhub.__version__" }
+
+[tool.setuptools.package-data]
+tvhub = ["inject/*.js", "web/*.html", "web/static/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+ignore = ["TRY004"]  # la validación lanza ValueError a propósito (un solo manejo en el servidor)
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

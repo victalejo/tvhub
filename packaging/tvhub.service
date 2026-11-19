@@ -1,0 +1,15 @@
+[Unit]
+Description=TV Hub (pantalla de inicio en la TV + control desde el celular)
+After=graphical-session.target pipewire.service
+
+[Service]
+ExecStart=/usr/bin/tvhub
+# Reiniciar el hub no debe cerrar el Chromium de la TV.
+KillMode=process
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+Environment=WAYLAND_DISPLAY=wayland-0
+
+[Install]
+WantedBy=default.target

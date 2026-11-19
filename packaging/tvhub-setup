@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Configura TV Hub para el usuario actual (no usar sudo).
+#   tvhub-setup [SALIDA]   SALIDA = conector de la TV (por defecto HDMI-A-1)
+set -euo pipefail
+
+OUTPUT="${1:-HDMI-A-1}"
+CFG_DIR="$HOME/.config/tvhub"
+CFG="$CFG_DIR/config.json"
+RC="$HOME/.config/labwc/rc.xml"
+APP_ID="chrome-127.0.0.1__tv-Default"  # app_id de Chromium --app en Wayland
+
+if [ "$(id -u)" -eq 0 ]; then
+  echo "Corre tvhub-setup como tu usuario, sin sudo." >&2
+  exit 1
+fi
+if ! [[ "$OUTPUT" =~ ^[A-Za-z0-9-]+$ ]]; then
+  echo "Nombre de salida inválido: $OUTPUT" >&2
+  exit 1
+fi
+
+mkdir -p "$CFG_DIR"
+[ -f "$CFG" ] || { echo '{}' > "$CFG"; chmod 600 "$CFG"; }
+
+# La ventana de la TV se manda a la salida de la TV (labwc).
+RULE="<windowRule identifier=\"$APP_ID\"><action name=\"MoveToOutput\" output=\"$OUTPUT\"/></windowRule>"
+if [ -f "$RC" ] && ! grep -qF "$RULE" "$RC"; then
+  sed -i "/identifier=\"$APP_ID\"/d" "$RC"
+  if grep -q "</windowRules>" "$RC"; then
+    sed -i "s#</windowRules>#  $RULE\n  </windowRules>#" "$RC"
+  else
+    sed -i "s#</openbox_config>#  <windowRules>\n    $RULE\n  </windowRules>\n</openbox_config>#" "$RC"
+  fi
+  pgrep -x labwc >/dev/null && kill -HUP "$(pgrep -x labwc)"
+elif [ ! -f "$RC" ]; then
+  echo "Aviso: no encontré $RC (¿no usas labwc?). Mueve la ventana 'TV Hub' a la TV a mano." >&2
+fi
+
+systemctl --user daemon-reload
+systemctl --user enable tvhub.service >/dev/null
+systemctl --user restart tvhub.service
+
+for _ in $(seq 1 10); do
+  python3 -c "import json,sys; json.load(open(sys.argv[1]))['token']" "$CFG" 2>/dev/null && break
+  sleep 1
+done
+token=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['token'])" "$CFG")
+
+echo "TV Hub listo. Abre uno de estos enlaces en el celular (misma red) y agrégalo a inicio:"
+for ip in $(hostname -I); do
+  [[ "$ip" == *:* || "$ip" == 172.17.* ]] && continue
+  echo "  http://$ip:8095/p/$token"
+done

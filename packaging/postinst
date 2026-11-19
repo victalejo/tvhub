@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+  echo "TV Hub instalado. Como tu usuario (sin sudo), corre:  tvhub-setup"
+fi
+exit 0

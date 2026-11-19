@@ -1,0 +1,86 @@
+"""Orquesta: recibe comandos validados y los manda al Chromium de la TV o al sistema."""
+
+from __future__ import annotations
+
+import json
+import logging
+
+from .cdp import TabClient
+from .commands import KEY_DEFS, Command, browser_action
+from .config import APPS_BY_ID, HUB_PORT, app_for_url
+from .pointer import Pointer
+from .system import Volume, set_volume
+
+log = logging.getLogger(__name__)
+
+HOME_URL = f"http://127.0.0.1:{HUB_PORT}/tv"
+
+
+class Controller:
+    def __init__(self, tab: TabClient) -> None:
+        self._tab = tab
+        self._pointer = Pointer(tab)
+        self._volume: Volume | None = None
+
+    def queue_move(self, dx: int, dy: int) -> None:
+        """Camino rápido del trackpad: no espera a Chromium."""
+        self._pointer.queue_move(dx, dy)
+
+    async def handle(self, cmd: Command) -> None:
+        if cmd.kind == "move":
+            self.queue_move(*cmd.value)
+        elif cmd.kind == "vol":
+            await self._change_volume(cmd.value)
+        elif cmd.kind == "app":
+            await self.launch(cmd.value)
+        elif cmd.kind == "key":
+            await self._key(cmd.value)
+        elif cmd.kind == "text":
+            await self._tab.send("Input.insertText", {"text": cmd.value})
+        elif cmd.kind == "click":
+            await self._pointer.click()
+        elif cmd.kind == "scroll":
+            await self._pointer.scroll(cmd.value)
+
+    async def launch(self, app_id: str) -> None:
+        app = APPS_BY_ID[app_id]
+        self._pointer.invalidate_viewport()
+        await self._tab.navigate(app.url, app.user_agent)
+
+    async def go_home(self) -> None:
+        self._pointer.invalidate_viewport()
+        await self._tab.navigate(HOME_URL, None)
+
+    async def _change_volume(self, direction: str) -> None:
+        self._volume = await set_volume(direction)
+        if self._volume is None:
+            return
+        try:  # el indicador es decorativo: si falla, el volumen igual cambió
+            await self._tab.evaluate(
+                f"window.__tvosd && window.__tvosd({self._volume.percent}, "
+                f"{json.dumps(self._volume.muted)})")
+        except Exception:  # noqa: BLE001
+            log.warning("no se pudo mostrar el indicador de volumen")
+
+    async def _key(self, key: str) -> None:
+        url = await self._tab.evaluate("location.href") or ""
+        act = browser_action(key, app_for_url(url))
+        if act.kind == "home":
+            await self.go_home()
+        elif act.kind == "spatial":
+            handled = await self._tab.evaluate(
+                f"window.__tvnav ? window.__tvnav({json.dumps(act.payload)}) : false")
+            if not handled:  # p. ej. en el reproductor: tecla nativa
+                await self._tab.press(*KEY_DEFS[act.payload])
+        elif act.kind == "history_back":
+            if url.startswith(HOME_URL):
+                return
+            await self._tab.evaluate("history.back()")
+        else:
+            await self._tab.press(*act.payload)
+
+    def state(self) -> str:
+        vol = self._volume
+        return json.dumps({
+            "volume": None if vol is None else {"percent": vol.percent, "muted": vol.muted},
+        })
