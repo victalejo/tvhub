@@ -72,8 +72,8 @@ async def test_launch_app_desconocida_404(client):
     assert r.status == 404
 
 
-async def test_apps_lista_youtube_y_netflix_sin_kodi(client):
+async def test_apps_lista_las_cuatro_sin_kodi(client):
     r = await client.get("/api/apps")
     assert r.status == 200
     ids = [a["id"] for a in (await r.json())["apps"]]
-    assert ids == ["youtube", "netflix"]
+    assert ids == ["youtube", "netflix", "hbo", "paramount"]

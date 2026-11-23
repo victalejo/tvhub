@@ -75,6 +75,18 @@ def test_netflix_usa_navegacion_espacial(key):
     assert browser_action(key, "netflix") == BrowserAction("spatial", key)
 
 
+@pytest.mark.parametrize("app", ["hbo", "paramount"])
+@pytest.mark.parametrize("key", ["up", "ok"])
+def test_hbo_y_paramount_usan_navegacion_espacial(app, key):
+    assert browser_action(key, app) == BrowserAction("spatial", key)
+
+
+@pytest.mark.parametrize("app", ["hbo", "paramount"])
+def test_hbo_y_paramount_atras_es_historial_y_pausa_espacio(app):
+    assert browser_action("back", app) == BrowserAction("history_back", None)
+    assert browser_action("playpause", app).payload[0] == " "
+
+
 def test_youtube_usa_teclas_nativas():
     assert browser_action("up", "youtube").kind == "key"
 
@@ -88,6 +100,10 @@ def test_home_vuelve_al_inicio():
 @pytest.mark.parametrize("url,app", [
     ("https://www.youtube.com/tv#/browse", "youtube"),
     ("https://www.netflix.com/watch/123", "netflix"),
+    ("https://play.hbomax.com/page/urn:hbo:page:home", "hbo"),
+    ("https://auth.hbomax.com/login", "hbo"),
+    ("https://www.paramountplus.com/co/home/", "paramount"),
+    ("https://hbomax.com.evil.com/", None),
     ("http://127.0.0.1:8095/tv", None),
     ("https://evil.com/?youtube.com", None),
     ("", None),
