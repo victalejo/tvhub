@@ -60,6 +60,28 @@ APPS: tuple[App, ...] = (
         spatial_nav=True,
         color="#e50914",
     ),
+    App(
+        id="hbo",
+        name="HBO Max",
+        kind="web",
+        url="https://play.hbomax.com/",
+        hosts=("hbomax.com",),
+        back="history",
+        playpause=" ",
+        spatial_nav=True,
+        color="#5b2bd6",
+    ),
+    App(
+        id="paramount",
+        name="Paramount+",
+        kind="web",
+        url="https://www.paramountplus.com/",
+        hosts=("paramountplus.com",),
+        back="history",
+        playpause=" ",
+        spatial_nav=True,
+        color="#0064ff",
+    ),
 )
 
 APPS_BY_ID: dict[str, App] = {a.id: a for a in APPS}
