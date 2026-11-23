@@ -22,7 +22,9 @@ mkdir -p "$CFG_DIR"
 [ -f "$CFG" ] || { echo '{}' > "$CFG"; chmod 600 "$CFG"; }
 
 # La ventana de la TV se manda a la salida de la TV (labwc).
-RULE="<windowRule identifier=\"$APP_ID\"><action name=\"MoveToOutput\" output=\"$OUTPUT\"/></windowRule>"
+# Siempre encima: otras ventanas de la pantalla vecina (p. ej. un Chromium un poco
+# más ancho que ella) no deben asomarse sobre la TV.
+RULE="<windowRule identifier=\"$APP_ID\"><action name=\"MoveToOutput\" output=\"$OUTPUT\"/><action name=\"ToggleAlwaysOnTop\"/></windowRule>"
 if [ -f "$RC" ] && ! grep -qF "$RULE" "$RC"; then
   sed -i "/identifier=\"$APP_ID\"/d" "$RC"
   if grep -q "</windowRules>" "$RC"; then
