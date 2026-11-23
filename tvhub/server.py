@@ -11,10 +11,11 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
+from . import watchdog
 from .cdp import TabClient
 from .commands import parse_message
 from .config import APPS, CDP_PORT, HUB_PORT, load_secrets
-from .controller import Controller
+from .controller import HOME_URL, Controller
 from .system import keep_chromium
 
 log = logging.getLogger("tvhub")
@@ -129,6 +130,7 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
 async def _startup(app: web.Application) -> None:
     app["stop"] = asyncio.Event()
     app["chromium"] = asyncio.create_task(keep_chromium(app["stop"]))
+    app["watchdog"] = asyncio.create_task(watchdog.run(app["tab"], HOME_URL, app["stop"]))
 
 
 async def _cleanup(app: web.Application) -> None:

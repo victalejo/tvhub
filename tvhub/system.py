@@ -34,18 +34,31 @@ def desktop_env() -> dict[str, str]:
     }
 
 
+_VERSION_RE = re.compile(r"^(?:\d+:)?(\d+)\.")
+
+
+def chromium_major(dpkg_version: str) -> str | None:
+    """Versión mayor desde `dpkg-query` ("1:149.0.7827.114-1..." -> "149")."""
+    m = _VERSION_RE.match(dpkg_version.strip())
+    return m.group(1) if m else None
+
+
 def linux_user_agent() -> str:
     """User-agent de Linux ARM coherente con el Widevine de Linux que baja Chromium.
 
     La Chromium de Raspberry Pi se presenta como ChromeOS; con el CDM de Linux,
-    Netflix rechaza esa mezcla con el error E100.
+    Netflix rechaza esa mezcla con el error E100. La versión se lee de dpkg (al
+    instante) y no ejecutando Chromium, que al arrancar la Pi tarda más de 10 s.
     """
+    major = None
     try:
         out = subprocess.run(
-            ["/usr/lib/chromium/chromium", "--product-version"],
-            capture_output=True, text=True, timeout=10, check=True).stdout.strip()
-        major = out.split(".")[0]
-    except (OSError, subprocess.SubprocessError, IndexError):
+            ["dpkg-query", "-W", "-f=${Version}", "chromium"],
+            capture_output=True, text=True, timeout=5, check=True).stdout
+        major = chromium_major(out)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    if major is None:
         log.warning("no se pudo leer la versión de Chromium; uso 149")
         major = "149"
     return (f"Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 "
@@ -97,12 +110,39 @@ async def cdp_alive() -> bool:
         return False
 
 
+def wayland_ready(runtime_dir: Path, display: str) -> bool:
+    """El escritorio está listo cuando existe su socket Wayland."""
+    return (runtime_dir / display).exists()
+
+
+def chromium_running() -> bool:
+    """¿Hay un Chromium de la TV vivo (aunque todavía no responda por CDP)?"""
+    r = subprocess.run(["pgrep", "-f", f"user-data-dir={CHROMIUM_PROFILE}"],
+                       capture_output=True, check=False)
+    return r.returncode == 0
+
+
+async def _wait_for_desktop(stop: asyncio.Event) -> None:
+    env = desktop_env()
+    runtime, display = Path(env["XDG_RUNTIME_DIR"]), env["WAYLAND_DISPLAY"]
+    while not stop.is_set() and not wayland_ready(runtime, display):
+        log.info("esperando al escritorio (%s)", runtime / display)
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=2)
+        except TimeoutError:
+            pass
+
+
 async def keep_chromium(stop: asyncio.Event) -> None:
-    """Abre el Chromium de la TV y lo reabre si se cierra."""
+    """Abre el Chromium de la TV cuando el escritorio esté listo y lo reabre si se cierra."""
     CHROMIUM_PROFILE.mkdir(parents=True, exist_ok=True)
+    await _wait_for_desktop(stop)
     while not stop.is_set():
         if not await cdp_alive():
-            await _launch_chromium()
+            if chromium_running():
+                log.warning("Chromium de la TV vivo pero sin responder; espero")
+            else:
+                await _launch_chromium()
         try:
             await asyncio.wait_for(stop.wait(), timeout=10)
         except TimeoutError:
