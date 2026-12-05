@@ -7,7 +7,7 @@ struct RemoteView: View {
     @State private var showKeyboard = false
     @State private var confirmUnpair = false
 
-    enum Tab: String, CaseIterable { case control = "Control", trackpad = "Trackpad" }
+    enum Tab: String, CaseIterable { case control = "Control", player = "Reproductor", trackpad = "Trackpad" }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -21,6 +21,7 @@ struct RemoteView: View {
             Group {
                 switch tab {
                 case .control: ControlPanel()
+                case .player: PlayerPanel()
                 case .trackpad: TrackpadPanel()
                 }
             }

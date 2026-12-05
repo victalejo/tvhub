@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from pathlib import Path
 
 from .cdp import TabClient
 from .commands import KEY_DEFS, Command, browser_action
@@ -16,12 +17,21 @@ log = logging.getLogger(__name__)
 
 HOME_URL = f"http://127.0.0.1:{HUB_PORT}/tv"
 
+# Se evalúa con cada orden (redefine window.__tvmedia): así funciona
+# también en páginas abiertas antes de que el hub arrancara.
+MEDIA_JS = (Path(__file__).parent / "inject" / "media.js").read_text()
+
+
+class MediaError(Exception):
+    """Aviso para el celular: «No hay nada reproduciéndose», «Nada que saltar»…"""
+
 
 class Controller:
     def __init__(self, tab: TabClient) -> None:
         self._tab = tab
         self._pointer = Pointer(tab)
         self._volume: Volume | None = None
+        self._media: dict | None = None
         self._profile_task: asyncio.Task | None = None
 
     def queue_move(self, dx: int, dy: int) -> None:
@@ -45,6 +55,21 @@ class Controller:
             await self._pointer.click()
         elif cmd.kind == "scroll":
             await self._pointer.scroll(cmd.value)
+        elif cmd.kind == "media":
+            await self._media_action(*cmd.value)
+
+    async def _media_action(self, action: str, seconds: int) -> None:
+        raw = await self._tab.evaluate(
+            f"{MEDIA_JS}\nwindow.__tvmedia({json.dumps(action)}, {int(seconds)})")
+        try:
+            res = json.loads(raw or "{}")
+        except (TypeError, ValueError):
+            res = {}
+        self._media = res.get("state") if isinstance(res.get("state"), dict) else None
+        if res.get("key") == "next":
+            await self._tab.press(*KEY_DEFS["forward"])
+        if res.get("error") and action != "status":
+            raise MediaError(str(res["error"]))
 
     async def launch(self, app_id: str) -> None:
         app = APPS_BY_ID[app_id]
@@ -120,4 +145,5 @@ class Controller:
         vol = self._volume
         return json.dumps({
             "volume": None if vol is None else {"percent": vol.percent, "muted": vol.muted},
+            "media": self._media,
         })

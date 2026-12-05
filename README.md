@@ -27,6 +27,10 @@ con una app web: cruceta, trackpad, teclado y volumen.
   Raspberry Pi se presenta como ChromeOS, pero baja el Widevine de Linux; Netflix
   rechaza esa mezcla con el error E100.
 - **Permisos y traducción** quedan bloqueados en el perfil de la TV, sin avisos.
+- **Control de reproducción** (pestaña *Reproductor* de la app de iPhone): barra de progreso,
+  ±10 s, play/pausa, saltar intro, siguiente episodio y subtítulos (`tvhub/inject/media.js`).
+  En Netflix va por la API de su reproductor: cambiar `video.currentTime` a mano da el error
+  M7375. En YouTube, HBO Max y Paramount+ usa el `<video>` y los botones de la página.
 
 ## Enviar a la TV desde el celular
 

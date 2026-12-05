@@ -11,6 +11,12 @@ from .config import APPS_BY_ID
 MAX_MOVE = 200
 MAX_SCROLL = 2000
 MAX_TEXT = 500
+MAX_SEEK = 600  # ±10 min por salto relativo
+MAX_POSITION = 24 * 3600  # posición absoluta: hasta 24 h
+
+# Control de reproducción: acción -> si lleva segundos ("s")
+MEDIA_ACTIONS = {"status": False, "playpause": False, "seek": True, "seekto": True,
+                 "next": False, "subs": False, "skip": False}
 
 NAV_KEYS = ("up", "down", "left", "right", "ok", "back", "home", "playpause",
             "rewind", "forward", "info", "menu", "backspace", "enter")
@@ -36,7 +42,7 @@ KEY_DEFS: dict[str, tuple[str, str, int]] = {
 
 @dataclass(frozen=True)
 class Command:
-    kind: str  # key | app | cast | move | click | scroll | text | vol
+    kind: str  # key | app | cast | move | click | scroll | text | vol | media
     value: Any = None
 
 
@@ -86,6 +92,15 @@ def parse_message(raw: Any) -> Command:
         if d not in ("up", "down", "mute"):
             raise ValueError("volumen inválido")
         return Command("vol", d)
+    if t == "media":
+        a = raw.get("a")
+        if a not in MEDIA_ACTIONS:
+            raise ValueError("acción de reproducción desconocida")
+        if not MEDIA_ACTIONS[a]:
+            return Command("media", (a, 0))
+        if a == "seekto":
+            return Command("media", (a, max(0, _num(raw, "s", MAX_POSITION))))
+        return Command("media", (a, _num(raw, "s", MAX_SEEK)))
     raise ValueError("tipo desconocido")
 
 
