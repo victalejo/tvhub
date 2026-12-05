@@ -42,6 +42,14 @@
   .dpad .ok { top: 30%; left: 30%; width: 40%; height: 40%; border-radius: 50%;
     background: var(--card2); font: 700 18px inherit; }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  [hidden] { display: none !important; }
+  .progress { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+  .progress input { width: 100%; accent-color: var(--accent); }
+  .times { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #mediaEmpty { color: var(--muted); font-size: 14px; text-align: center; padding: 16px 0; }
+  .transport { display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .transport button { border: 0; border-radius: 50%; background: var(--card); color: var(--fg); width: 64px; height: 64px; font: 600 15px inherit; }
+  .transport .play { width: 88px; height: 88px; background: var(--fg); color: var(--bg); font-size: 30px; }
   .btn { border: 0; border-radius: 14px; background: var(--card); color: var(--fg);
     padding: 16px 4px; font: 600 15px inherit; display: flex; flex-direction: column;
     align-items: center; gap: 4px; }
@@ -75,6 +83,7 @@
 
 <div class="tabs">
   <button class="active" data-tab="nav">Control</button>
+  <button data-tab="player">Reproductor</button>
   <button data-tab="mouse">Trackpad</button>
 </div>
 
@@ -95,6 +104,24 @@
     <button class="btn" data-vol="down">−<small>Volumen</small></button>
     <button class="btn" data-vol="mute"><span id="volIcon">🔇</span><small id="volText">Silencio</small></button>
     <button class="btn" data-vol="up">+<small>Volumen</small></button>
+  </div>
+</section>
+
+<section class="panel" id="player">
+  <div class="progress" id="progress" hidden>
+    <input id="seekBar" type="range" min="0" max="1" step="1" value="0" aria-label="Posición">
+    <div class="times"><span id="tNow">0:00</span><span id="tLeft">-0:00</span></div>
+  </div>
+  <div id="mediaEmpty">No hay nada reproduciéndose en la TV</div>
+  <div class="transport">
+    <button data-media="seek" data-s="-10" aria-label="Retroceder 10 segundos">−10</button>
+    <button class="play" id="playBtn" data-media="playpause" aria-label="Play/Pausa">▶</button>
+    <button data-media="seek" data-s="10" aria-label="Adelantar 10 segundos">+10</button>
+  </div>
+  <div class="row">
+    <button class="btn" data-media="skip">⏭<small>Saltar intro</small></button>
+    <button class="btn" data-media="next">⏩<small>Siguiente</small></button>
+    <button class="btn" data-media="subs"><span id="subsIcon">💬</span><small id="subsText">Subtítulos</small></button>
   </div>
 </section>
 
@@ -147,6 +174,7 @@
       let d; try { d = JSON.parse(e.data); } catch (_) { return; }
       if (d.error) toast(d.error);
       if (d.volume) showVolume(d.volume);
+      if ('media' in d) showMedia(d.media);
     };
     ws.onclose = () => {
       setStatus(false);
@@ -174,6 +202,46 @@
   document.querySelectorAll('[data-vol]').forEach((b) =>
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); send({ t: 'vol', d: b.dataset.vol }); }));
 
+  // Reproductor: barra de progreso, ±10 s, play/pausa, saltar, siguiente, subtítulos
+  const bar = document.getElementById('seekBar');
+  let scrubbing = false;
+  const fmt = (s) => {
+    s = Math.max(0, Math.floor(s));
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+  };
+  function showMedia(m) {
+    const on = !!(m && m.present);
+    document.getElementById('playBtn').textContent = on && !m.paused ? '⏸' : '▶';
+    document.getElementById('subsText').textContent = on && m.subs ? 'Subtítulos: sí' : 'Subtítulos';
+    const hasBar = on && m.duration > 0;
+    document.getElementById('progress').hidden = !hasBar;
+    document.getElementById('mediaEmpty').hidden = hasBar;
+    document.getElementById('mediaEmpty').textContent = on ? 'En vivo' : 'No hay nada reproduciéndose en la TV';
+    if (!hasBar || scrubbing) return;
+    bar.max = Math.floor(m.duration);
+    bar.value = Math.floor(m.time);
+    document.getElementById('tNow').textContent = fmt(m.time);
+    document.getElementById('tLeft').textContent = '-' + fmt(m.duration - m.time);
+  }
+  bar.addEventListener('input', () => {
+    scrubbing = true;
+    document.getElementById('tNow').textContent = fmt(+bar.value);
+    document.getElementById('tLeft').textContent = '-' + fmt(+bar.max - +bar.value);
+  });
+  bar.addEventListener('change', () => { scrubbing = false; send({ t: 'media', a: 'seekto', s: +bar.value }); });
+  document.querySelectorAll('[data-media]').forEach((b) => b.addEventListener('click', () => {
+    const msg = { t: 'media', a: b.dataset.media };
+    if (b.dataset.s) msg.s = +b.dataset.s;
+    send(msg);
+  }));
+  // Mientras la pestaña está a la vista, pregunta a la TV cada segundo (en silencio).
+  setInterval(() => {
+    const visible = document.getElementById('player').classList.contains('active');
+    if (visible && !scrubbing && !document.hidden && ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ t: 'media', a: 'status' }));
+    }
+  }, 1000);
   // Pestañas
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));

@@ -20,6 +20,9 @@ HOME_URL = f"http://127.0.0.1:{HUB_PORT}/tv"
 # Se evalúa con cada orden (redefine window.__tvmedia): así funciona
 # también en páginas abiertas antes de que el hub arrancara.
 MEDIA_JS = (Path(__file__).parent / "inject" / "media.js").read_text()
+# Si la página está ocupada (p. ej. el reproductor de Netflix decodificando en la Pi),
+# el celular no debe quedarse esperando.
+MEDIA_TIMEOUT = 6.0
 
 
 class MediaError(Exception):
@@ -59,8 +62,14 @@ class Controller:
             await self._media_action(*cmd.value)
 
     async def _media_action(self, action: str, seconds: int) -> None:
-        raw = await self._tab.evaluate(
-            f"{MEDIA_JS}\nwindow.__tvmedia({json.dumps(action)}, {int(seconds)})")
+        try:
+            raw = await asyncio.wait_for(self._tab.evaluate(
+                f"{MEDIA_JS}\nwindow.__tvmedia({json.dumps(action)}, {int(seconds)})"),
+                MEDIA_TIMEOUT)
+        except TimeoutError:
+            if action == "status":
+                return
+            raise MediaError("La TV está ocupada y no respondió; prueba de nuevo") from None
         try:
             res = json.loads(raw or "{}")
         except (TypeError, ValueError):
