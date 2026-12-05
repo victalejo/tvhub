@@ -42,6 +42,8 @@ con una app web: cruceta, trackpad, teclado y volumen.
 - Se aceptan enlaces de YouTube (`youtu.be`, `watch`, `shorts`, con lista), Netflix,
   HBO Max y Paramount+. YouTube se abre directo en el video dentro de la interfaz de TV;
   cualquier otro sitio se rechaza.
+- Si YouTube muestra «¿Quién está viendo?», elige tu perfil con el control: el video
+  arranca solo al elegirlo (YouTube recuerda el destino).
 
 ## Instalación (Raspberry Pi OS / Debian 13, escritorio labwc)
 
