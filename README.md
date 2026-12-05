@@ -45,6 +45,17 @@ con una app web: cruceta, trackpad, teclado y volumen.
 - Si YouTube muestra «¿Quién está viendo?», elige tu perfil con el control: el video
   arranca solo al elegirlo (YouTube recuerda el destino).
 
+## Seguir viendo
+
+El hub recuerda la última película o video de cada app (YouTube, Netflix, HBO Max,
+Paramount+) cuando sales de ella, vuelves al inicio o envías otro link, y también la va
+anotando cada 30 s por si la TV se apaga. En el inicio de la TV aparece un botón
+**▶ Continuar** con lo último que viste, y en el control del celular, un botón por app.
+Netflix y las demás retoman donde lo dejaste; YouTube abre el mismo video desde el inicio.
+
+Se guarda en `~/.config/tvhub/recent.json` (solo tú lo lees) y no incluye portadas,
+buscadores ni pantallas de inicio de sesión. Para borrar el historial, elimina ese archivo.
+
 ## Instalación (Raspberry Pi OS / Debian 13, escritorio labwc)
 
 ```bash

@@ -22,6 +22,11 @@ enum PairingStore {
         return try? JSONDecoder().decode(Pairing.self, from: data)
     }
 
+    /// Pasa una vinculación guardada por una versión anterior al grupo que ve la extensión.
+    static func migrate() {
+        if let pairing = load() { save(pairing) }
+    }
+
     static func save(_ pairing: Pairing) {
         clear()
         guard let data = try? JSONEncoder().encode(pairing) else { return }

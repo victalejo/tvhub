@@ -10,6 +10,7 @@ from .cdp import TabClient
 from .commands import KEY_DEFS, Command, browser_action
 from .config import APPS_BY_ID, HUB_PORT, app_for_url
 from .pointer import Pointer
+from .recent import RecentStore, resumable
 from .system import Volume, set_volume
 
 log = logging.getLogger(__name__)
@@ -18,8 +19,9 @@ HOME_URL = f"http://127.0.0.1:{HUB_PORT}/tv"
 
 
 class Controller:
-    def __init__(self, tab: TabClient) -> None:
+    def __init__(self, tab: TabClient, recent: RecentStore | None = None) -> None:
         self._tab = tab
+        self.recent = recent or RecentStore()
         self._pointer = Pointer(tab)
         self._volume: Volume | None = None
         self._profile_task: asyncio.Task | None = None
@@ -35,6 +37,8 @@ class Controller:
             await self._change_volume(cmd.value)
         elif cmd.kind == "app":
             await self.launch(cmd.value)
+        elif cmd.kind == "resume":
+            await self.resume(cmd.value)
         elif cmd.kind == "cast":
             await self.cast(*cmd.value)
         elif cmd.kind == "key":
@@ -46,13 +50,46 @@ class Controller:
         elif cmd.kind == "scroll":
             await self._pointer.scroll(cmd.value)
 
+    async def remember(self) -> None:
+        """Guarda lo que se está viendo (si vale la pena retomarlo) antes de salir o cambiar."""
+        try:
+            raw = await self._tab.evaluate(
+                "JSON.stringify({u: location.href, t: document.title})")
+            page = json.loads(raw or "{}")
+            url = str(page.get("u", ""))
+            app_id = resumable(url)
+            if app_id:
+                self.recent.record(app_id, url, str(page.get("t", "")))
+        except Exception:
+            log.debug("no se pudo recordar la página actual", exc_info=True)
+
+    async def track(self, stop: asyncio.Event, interval: float = 30.0) -> None:
+        """Va anotando lo que se ve, por si la TV se apaga o se reinicia sin pasar por el inicio."""
+        while not stop.is_set():
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=interval)
+                return
+            except TimeoutError:
+                await self.remember()
+
+    async def resume(self, app_id: str) -> None:
+        """Retoma lo último visto en la app; si no hay nada guardado, abre la app normal."""
+        url = self.recent.get(app_id)
+        if url:
+            await self.cast(app_id, url)
+        else:
+            await self.launch(app_id)
+
     async def launch(self, app_id: str) -> None:
         app = APPS_BY_ID[app_id]
+        await self.remember()
         self._pointer.invalidate_viewport()
         await self._tab.navigate(app.url, app.user_agent)
 
     async def cast(self, app_id: str, url: str) -> None:
         """Abre un enlace concreto (video, título) en la app que le corresponde."""
+        await self.remember()
+        self.recent.record(app_id, url)
         self._pointer.invalidate_viewport()
         await self._tab.navigate(url, APPS_BY_ID[app_id].user_agent)
         if self._profile_task:
@@ -85,6 +122,7 @@ class Controller:
             log.warning("no se pudo elegir el perfil de YouTube")
 
     async def go_home(self) -> None:
+        await self.remember()
         self._pointer.invalidate_viewport()
         await self._tab.navigate(HOME_URL, None)
 
