@@ -2,7 +2,12 @@ import SwiftUI
 
 @main
 struct TVHubRemoteApp: App {
-    @State private var remote = RemoteClient()
+    @State private var remote: RemoteClient
+
+    init() {
+        PairingStore.migrate()
+        _remote = State(initialValue: RemoteClient())
+    }
 
     var body: some Scene {
         WindowGroup {
