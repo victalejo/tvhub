@@ -15,7 +15,7 @@ from . import watchdog
 from .cdp import TabClient
 from .commands import parse_message
 from .config import APPS, CDP_PORT, HUB_PORT, load_secrets
-from .controller import HOME_URL, Controller
+from .controller import HOME_URL, Controller, MediaError
 from .system import keep_chromium
 
 log = logging.getLogger("tvhub")
@@ -141,6 +141,8 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
             continue
         try:
             await ctl.handle(cmd)
+        except MediaError as e:
+            await ws.send_str(json.dumps({"error": str(e)}))
         except Exception:
             log.exception("comando %s falló", cmd)
             await ws.send_str(json.dumps({"error": "La TV no respondió"}))

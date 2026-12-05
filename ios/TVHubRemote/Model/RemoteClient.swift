@@ -18,6 +18,17 @@ enum Key: String, Sendable {
 
 enum VolumeChange: String, Sendable { case up, down, mute }
 
+/// Lo que se está reproduciendo en la TV (según el último "status" del servidor).
+struct MediaState: Equatable, Sendable {
+    var playing: Bool
+    var time: Double
+    var duration: Double
+    /// nil: la app no expone subtítulos que se puedan leer.
+    var subtitles: Bool?
+}
+
+enum MediaAction: String, Sendable { case playpause, next, subs, skip }
+
 /// Conexión con el servidor del TV Hub: el mismo WebSocket (/ws) y la misma API que usa el control web.
 @MainActor
 @Observable
@@ -28,6 +39,8 @@ final class RemoteClient {
     private(set) var status: Status = .offline
     private(set) var apps: [TVApp] = []
     private(set) var volume: Volume?
+    /// nil = no hay video en la TV (o aún no se ha preguntado).
+    private(set) var media: MediaState?
     /// Último aviso para mostrar (error de la TV, sin conexión…). Cambia el id en cada aviso.
     private(set) var notice: (id: UUID, text: String)?
 
@@ -142,6 +155,17 @@ final class RemoteClient {
         guard let data = text.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
         if let err = obj["error"] as? String { show(err) }
+        if obj.keys.contains("media") {
+            if let m = obj["media"] as? [String: Any], m["present"] as? Bool == true {
+                media = MediaState(
+                    playing: !(m["paused"] as? Bool ?? true),
+                    time: (m["time"] as? NSNumber)?.doubleValue ?? 0,
+                    duration: (m["duration"] as? NSNumber)?.doubleValue ?? 0,
+                    subtitles: m["subs"] as? Bool)
+            } else {
+                media = nil
+            }
+        }
         if let v = obj["volume"] as? [String: Any],
            let percent = v["percent"] as? Int, let muted = v["muted"] as? Bool {
             volume = Volume(percent: percent, muted: muted)
@@ -177,6 +201,17 @@ final class RemoteClient {
     func launch(_ app: TVApp) { send(["t": "app", "id": app.id]) }
     func volume(_ change: VolumeChange) { send(["t": "vol", "d": change.rawValue]) }
     func click() { send(["t": "click"]) }
+
+    // Reproducción: el servidor responde con el estado ("media") tras cada orden.
+    func control(_ action: MediaAction) { send(["t": "media", "a": action.rawValue]) }
+    func seek(by seconds: Int) { send(["t": "media", "a": "seek", "s": seconds]) }
+    func seek(to seconds: Double) { send(["t": "media", "a": "seekto", "s": Int(seconds.rounded())]) }
+
+    /// Pregunta en silencio (sin avisar si no hay conexión): lo usa la barra de progreso.
+    func refreshMedia() {
+        guard status == .online else { return }
+        send(["t": "media", "a": "status"])
+    }
     func scroll(_ dy: Double) { send(["t": "scroll", "dy": Int(dy.rounded())]) }
 
     func type(_ text: String) {

@@ -13,6 +13,7 @@
 		2FB737DA61079C75B9643CE7 /* DPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209E81798CB5F273FCD9472B /* DPadView.swift */; };
 		360B204A125C9A5A5F1CD49F /* RemoteClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3DC007A0C465C7E9C537B2 /* RemoteClient.swift */; };
 		3D0047A1D829B1D03E6E92F8 /* TVHubRemoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8BFF1E291447CF0DBF6B40 /* TVHubRemoteApp.swift */; };
+		A3E5672574CE1EAF996C067B /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70C6AFC993FA25C3999335D /* PlayerView.swift */; };
 		A8416310F0725456B8666B87 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FBE79FE5B341693E47876 /* ShareViewController.swift */; };
 		AEE342472F79AA00A4D4EDA2 /* Pairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF93AFADB5BFE0BC6247A03D /* Pairing.swift */; };
 		C0D281713601B02F03756142 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 001CB07A69EBB21FF373A626 /* Assets.xcassets */; };
@@ -64,6 +65,7 @@
 		CF8BFF1E291447CF0DBF6B40 /* TVHubRemoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVHubRemoteApp.swift; sourceTree = "<group>"; };
 		D7DBCF400ABEAD47E0E63058 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		DA2E0B5311E2D4AC41F8F47D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E70C6AFC993FA25C3999335D /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		F78FBE79FE5B341693E47876 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -92,6 +94,7 @@
 			children = (
 				209E81798CB5F273FCD9472B /* DPadView.swift */,
 				8C774D32E28169BF9CB1E4FD /* PairingView.swift */,
+				E70C6AFC993FA25C3999335D /* PlayerView.swift */,
 				BFCEC2313F9399388AADEA34 /* RemoteView.swift */,
 				35E1478AF5FC22B2ADEDBE9B /* Theme.swift */,
 				229E296CC279D33D50E0AF6B /* TrackpadView.swift */,
@@ -246,6 +249,7 @@
 				F9C9D3E59B578A6EA85A0488 /* Keychain.swift in Sources */,
 				AEE342472F79AA00A4D4EDA2 /* Pairing.swift in Sources */,
 				2983FC8279BC6C5C4756B638 /* PairingView.swift in Sources */,
+				A3E5672574CE1EAF996C067B /* PlayerView.swift in Sources */,
 				360B204A125C9A5A5F1CD49F /* RemoteClient.swift in Sources */,
 				C336B5645CE1AD6CB64DEFAD /* RemoteView.swift in Sources */,
 				3D0047A1D829B1D03E6E92F8 /* TVHubRemoteApp.swift in Sources */,

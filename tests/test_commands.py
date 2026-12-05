@@ -110,3 +110,32 @@ def test_home_vuelve_al_inicio():
 ])
 def test_app_for_url(url, app):
     assert app_for_url(url) == app
+
+
+# --- media: control de reproducción --------------------------------------------
+
+@pytest.mark.parametrize("raw,expected", [
+    ({"t": "media", "a": "playpause"}, ("playpause", 0)),
+    ({"t": "media", "a": "status"}, ("status", 0)),
+    ({"t": "media", "a": "seek", "s": -10}, ("seek", -10)),
+    ({"t": "media", "a": "seek", "s": 99999}, ("seek", 600)),
+    ({"t": "media", "a": "seekto", "s": 125.6}, ("seekto", 125)),
+    ({"t": "media", "a": "seekto", "s": -5}, ("seekto", 0)),
+    ({"t": "media", "a": "next"}, ("next", 0)),
+    ({"t": "media", "a": "subs"}, ("subs", 0)),
+    ({"t": "media", "a": "skip"}, ("skip", 0)),
+])
+def test_parse_media(raw, expected):
+    cmd = parse_message(raw)
+    assert cmd.kind == "media" and cmd.value == expected
+
+
+@pytest.mark.parametrize("raw", [
+    {"t": "media"},
+    {"t": "media", "a": "eval"},
+    {"t": "media", "a": "seek", "s": "10"},
+    {"t": "media", "a": "seek", "s": True},
+])
+def test_parse_media_rechaza_invalidos(raw):
+    with pytest.raises(ValueError):
+        parse_message(raw)
