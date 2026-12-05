@@ -6,3 +6,9 @@ dist/
 build/
 *.egg-info/
 .coverage
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.DS_Store

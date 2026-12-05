@@ -1,0 +1,532 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		09C1286D96D279FBB5755FB4 /* TrackpadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229E296CC279D33D50E0AF6B /* TrackpadView.swift */; };
+		1217C4AD69ED7D12C40285FA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E1478AF5FC22B2ADEDBE9B /* Theme.swift */; };
+		2983FC8279BC6C5C4756B638 /* PairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C774D32E28169BF9CB1E4FD /* PairingView.swift */; };
+		2FB737DA61079C75B9643CE7 /* DPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209E81798CB5F273FCD9472B /* DPadView.swift */; };
+		360B204A125C9A5A5F1CD49F /* RemoteClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3DC007A0C465C7E9C537B2 /* RemoteClient.swift */; };
+		3D0047A1D829B1D03E6E92F8 /* TVHubRemoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8BFF1E291447CF0DBF6B40 /* TVHubRemoteApp.swift */; };
+		A8416310F0725456B8666B87 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FBE79FE5B341693E47876 /* ShareViewController.swift */; };
+		AEE342472F79AA00A4D4EDA2 /* Pairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF93AFADB5BFE0BC6247A03D /* Pairing.swift */; };
+		C0D281713601B02F03756142 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 001CB07A69EBB21FF373A626 /* Assets.xcassets */; };
+		C336B5645CE1AD6CB64DEFAD /* RemoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCEC2313F9399388AADEA34 /* RemoteView.swift */; };
+		D704E0436A02C8F054E3BC4E /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DBCF400ABEAD47E0E63058 /* Keychain.swift */; };
+		D906036DEF3D9EBB61823727 /* Pairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF93AFADB5BFE0BC6247A03D /* Pairing.swift */; };
+		F730E8123BFF65251DAA2538 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8305C2BDD71D7871B827F857 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F9C9D3E59B578A6EA85A0488 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DBCF400ABEAD47E0E63058 /* Keychain.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7C21BBB9B23D641958BD051D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FA117AA9A53B21DBA09123F4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EC3F3DF7D1B0DFA3DA1CEF68;
+			remoteInfo = ShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7DF4C8AF380561D5F3BA0C55 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F730E8123BFF65251DAA2538 /* ShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		001CB07A69EBB21FF373A626 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0D3DC007A0C465C7E9C537B2 /* RemoteClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteClient.swift; sourceTree = "<group>"; };
+		1A231D496D2BC57FFF2BC7EF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		209E81798CB5F273FCD9472B /* DPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DPadView.swift; sourceTree = "<group>"; };
+		229E296CC279D33D50E0AF6B /* TrackpadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackpadView.swift; sourceTree = "<group>"; };
+		35E1478AF5FC22B2ADEDBE9B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		3D9C3D8137187AB86DF36724 /* TVHubRemote.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TVHubRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3EC5AFC3766E222C53711F8E /* TVHubRemote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TVHubRemote.entitlements; sourceTree = "<group>"; };
+		8305C2BDD71D7871B827F857 /* ShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C774D32E28169BF9CB1E4FD /* PairingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingView.swift; sourceTree = "<group>"; };
+		AF696E9B9DF9AC5AC04FC751 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		AF93AFADB5BFE0BC6247A03D /* Pairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pairing.swift; sourceTree = "<group>"; };
+		BFCEC2313F9399388AADEA34 /* RemoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteView.swift; sourceTree = "<group>"; };
+		CF8BFF1E291447CF0DBF6B40 /* TVHubRemoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVHubRemoteApp.swift; sourceTree = "<group>"; };
+		D7DBCF400ABEAD47E0E63058 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		DA2E0B5311E2D4AC41F8F47D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F78FBE79FE5B341693E47876 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		30EA5FAAB4BC6F56BF2F45DF /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				DA2E0B5311E2D4AC41F8F47D /* Info.plist */,
+				AF696E9B9DF9AC5AC04FC751 /* ShareExtension.entitlements */,
+				F78FBE79FE5B341693E47876 /* ShareViewController.swift */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		3C94B9DC2029F178BF4C0C8A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8305C2BDD71D7871B827F857 /* ShareExtension.appex */,
+				3D9C3D8137187AB86DF36724 /* TVHubRemote.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4D088CDC8A1D154F5CA0E4D3 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				209E81798CB5F273FCD9472B /* DPadView.swift */,
+				8C774D32E28169BF9CB1E4FD /* PairingView.swift */,
+				BFCEC2313F9399388AADEA34 /* RemoteView.swift */,
+				35E1478AF5FC22B2ADEDBE9B /* Theme.swift */,
+				229E296CC279D33D50E0AF6B /* TrackpadView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		55B681E8433184EC3243B631 = {
+			isa = PBXGroup;
+			children = (
+				30EA5FAAB4BC6F56BF2F45DF /* ShareExtension */,
+				CA1EC3F67D26CFCE68EEDA4E /* TVHubRemote */,
+				3C94B9DC2029F178BF4C0C8A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5B5DFEAF42E7AFA4F4FA9A56 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CF8BFF1E291447CF0DBF6B40 /* TVHubRemoteApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		90DB30B0EF8C898B297C8C0D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				001CB07A69EBB21FF373A626 /* Assets.xcassets */,
+				1A231D496D2BC57FFF2BC7EF /* Info.plist */,
+				3EC5AFC3766E222C53711F8E /* TVHubRemote.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AB9EF725117D8F28EE89C980 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				D7DBCF400ABEAD47E0E63058 /* Keychain.swift */,
+				AF93AFADB5BFE0BC6247A03D /* Pairing.swift */,
+				0D3DC007A0C465C7E9C537B2 /* RemoteClient.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		CA1EC3F67D26CFCE68EEDA4E /* TVHubRemote */ = {
+			isa = PBXGroup;
+			children = (
+				5B5DFEAF42E7AFA4F4FA9A56 /* App */,
+				AB9EF725117D8F28EE89C980 /* Model */,
+				90DB30B0EF8C898B297C8C0D /* Resources */,
+				4D088CDC8A1D154F5CA0E4D3 /* Views */,
+			);
+			path = TVHubRemote;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0331E1E07ED543EA21E21155 /* TVHubRemote */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 834D30B5D4C3DAC8975DC04B /* Build configuration list for PBXNativeTarget "TVHubRemote" */;
+			buildPhases = (
+				8B61FD7C740D921EAB15EDA1 /* Sources */,
+				040A1F38D2760E75A0A17731 /* Resources */,
+				7DF4C8AF380561D5F3BA0C55 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2E7BF8752B89436F6DE967ED /* PBXTargetDependency */,
+			);
+			name = TVHubRemote;
+			packageProductDependencies = (
+			);
+			productName = TVHubRemote;
+			productReference = 3D9C3D8137187AB86DF36724 /* TVHubRemote.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EC3F3DF7D1B0DFA3DA1CEF68 /* ShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C199805FE52E03A7174A4E26 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+			buildPhases = (
+				FF4B11941917114FA3428C1D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShareExtension;
+			packageProductDependencies = (
+			);
+			productName = ShareExtension;
+			productReference = 8305C2BDD71D7871B827F857 /* ShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FA117AA9A53B21DBA09123F4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0331E1E07ED543EA21E21155 = {
+						DevelopmentTeam = L6WGLNT9XZ;
+						ProvisioningStyle = Automatic;
+					};
+					EC3F3DF7D1B0DFA3DA1CEF68 = {
+						DevelopmentTeam = L6WGLNT9XZ;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 162A17C4034EC0CBB6A238FD /* Build configuration list for PBXProject "TVHubRemote" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 55B681E8433184EC3243B631;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3C94B9DC2029F178BF4C0C8A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0331E1E07ED543EA21E21155 /* TVHubRemote */,
+				EC3F3DF7D1B0DFA3DA1CEF68 /* ShareExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		040A1F38D2760E75A0A17731 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0D281713601B02F03756142 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8B61FD7C740D921EAB15EDA1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FB737DA61079C75B9643CE7 /* DPadView.swift in Sources */,
+				F9C9D3E59B578A6EA85A0488 /* Keychain.swift in Sources */,
+				AEE342472F79AA00A4D4EDA2 /* Pairing.swift in Sources */,
+				2983FC8279BC6C5C4756B638 /* PairingView.swift in Sources */,
+				360B204A125C9A5A5F1CD49F /* RemoteClient.swift in Sources */,
+				C336B5645CE1AD6CB64DEFAD /* RemoteView.swift in Sources */,
+				3D0047A1D829B1D03E6E92F8 /* TVHubRemoteApp.swift in Sources */,
+				1217C4AD69ED7D12C40285FA /* Theme.swift in Sources */,
+				09C1286D96D279FBB5755FB4 /* TrackpadView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF4B11941917114FA3428C1D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D704E0436A02C8F054E3BC4E /* Keychain.swift in Sources */,
+				D906036DEF3D9EBB61823727 /* Pairing.swift in Sources */,
+				A8416310F0725456B8666B87 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2E7BF8752B89436F6DE967ED /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EC3F3DF7D1B0DFA3DA1CEF68 /* ShareExtension */;
+			targetProxy = 7C21BBB9B23D641958BD051D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2663EA70F8D700274EF0BBCC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = L6WGLNT9XZ;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		99E47C5CAA4F689E898791C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = L6WGLNT9XZ;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		BEB4341DAEAB669416D11693 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TVHubRemote/Resources/TVHubRemote.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TVHubRemote/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "TV Hub";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para escanear el código QR de vinculación de la TV.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Para encontrar y controlar tu TV Hub en la red de tu casa.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.victalejo.tvhubremote;
+				PRODUCT_NAME = "TV Hub";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C8A271E74B4AA56BF7A5A19B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TVHubRemote/Resources/TVHubRemote.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TVHubRemote/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "TV Hub";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para escanear el código QR de vinculación de la TV.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Para encontrar y controlar tu TV Hub en la red de tu casa.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.victalejo.tvhubremote;
+				PRODUCT_NAME = "TV Hub";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D5E2D17F14E5FB29E1A306C5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "TV Hub";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Para enviar enlaces a tu TV Hub en la red de tu casa.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.victalejo.tvhubremote.share;
+				PRODUCT_NAME = ShareExtension;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E56AFAB30834A60471783045 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "TV Hub";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Para enviar enlaces a tu TV Hub en la red de tu casa.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.victalejo.tvhubremote.share;
+				PRODUCT_NAME = ShareExtension;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		162A17C4034EC0CBB6A238FD /* Build configuration list for PBXProject "TVHubRemote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				99E47C5CAA4F689E898791C9 /* Debug */,
+				2663EA70F8D700274EF0BBCC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		834D30B5D4C3DAC8975DC04B /* Build configuration list for PBXNativeTarget "TVHubRemote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C8A271E74B4AA56BF7A5A19B /* Debug */,
+				BEB4341DAEAB669416D11693 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C199805FE52E03A7174A4E26 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E56AFAB30834A60471783045 /* Debug */,
+				D5E2D17F14E5FB29E1A306C5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FA117AA9A53B21DBA09123F4 /* Project object */;
+}
