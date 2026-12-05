@@ -33,6 +33,8 @@ class Controller:
             await self._change_volume(cmd.value)
         elif cmd.kind == "app":
             await self.launch(cmd.value)
+        elif cmd.kind == "cast":
+            await self.cast(*cmd.value)
         elif cmd.kind == "key":
             await self._key(cmd.value)
         elif cmd.kind == "text":
@@ -46,6 +48,11 @@ class Controller:
         app = APPS_BY_ID[app_id]
         self._pointer.invalidate_viewport()
         await self._tab.navigate(app.url, app.user_agent)
+
+    async def cast(self, app_id: str, url: str) -> None:
+        """Abre un enlace concreto (video, título) en la app que le corresponde."""
+        self._pointer.invalidate_viewport()
+        await self._tab.navigate(url, APPS_BY_ID[app_id].user_agent)
 
     async def go_home(self) -> None:
         self._pointer.invalidate_viewport()

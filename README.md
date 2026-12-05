@@ -28,6 +28,21 @@ con una app web: cruceta, trackpad, teclado y volumen.
   rechaza esa mezcla con el error E100.
 - **Permisos y traducción** quedan bloqueados en el perfil de la TV, sin avisos.
 
+## Enviar a la TV desde el celular
+
+- **Desde el control**: pega un link en el campo «Pegar link…» y toca **▶ TV**.
+- **Desde la hoja de compartir de iOS** (YouTube, Netflix, Safari…): crea un atajo en
+  la app *Atajos* con estas acciones y activa *Mostrar en la hoja de compartir*
+  (tipos: URLs y Texto):
+  1. **Obtener contenido de URL** → `http://<ip-de-la-pi>:8095/api/cast?s=<sesión>`,
+     método **POST**, cuerpo **JSON** con `url` = *Entrada del atajo*.
+  2. (opcional) **Mostrar notificación** con el resultado.
+
+  `<sesión>` es el valor de `?s=` que aparece en la dirección del control ya vinculado.
+- Se aceptan enlaces de YouTube (`youtu.be`, `watch`, `shorts`, con lista), Netflix,
+  HBO Max y Paramount+. YouTube se abre directo en el video dentro de la interfaz de TV;
+  cualquier otro sitio se rechaza.
+
 ## Instalación (Raspberry Pi OS / Debian 13, escritorio labwc)
 
 ```bash
@@ -58,5 +73,6 @@ Registros del servicio: `journalctl --user -u tvhub -f`.
 - `/tv` y `/api/launch` solo responden a la propia Pi y nunca a través de un proxy.
 - El control exige la sesión derivada de la llave, por cookie o por `?s=`, y el
   WebSocket rechaza otros orígenes.
+- `/api/cast` exige la sesión y rechaza otros orígenes; solo abre enlaces de las apps del catálogo.
 - Todos los mensajes del celular se validan: teclas en lista blanca, desplazamientos
   acotados y texto limitado. La llave no se escribe en los registros.
