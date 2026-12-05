@@ -100,3 +100,33 @@ async def test_cast_otro_origen_403(client):
     r = await client.post(f"/api/cast?s={s}", json={"url": "https://youtu.be/dQw4w9WgXcQ"},
                           headers={"Origin": "http://evil.example"})
     assert r.status == 403
+
+
+class _Tab:
+    def __init__(self, states):
+        self.states, self.pressed = list(states), []
+
+    async def evaluate(self, expr):
+        return json.dumps(self.states.pop(0))
+
+    async def press(self, *a):
+        self.pressed.append(a)
+
+
+def _ctl(states):
+    from tvhub.controller import Controller
+    c = Controller(_Tab(states))
+    return c, c._tab
+
+
+async def test_perfil_se_elige_si_el_link_no_llego_al_video():
+    c, tab = _ctl([{"h": "#/watch?v=x", "ready": "loading", "playing": False},
+                   {"h": "#/", "ready": "complete", "playing": False}])
+    await c._pick_youtube_profile(delay=0)
+    assert len(tab.pressed) == 1
+
+
+async def test_perfil_no_se_toca_si_ya_reproduce():
+    c, tab = _ctl([{"h": "#/watch?v=x", "ready": "complete", "playing": True}])
+    await c._pick_youtube_profile(delay=0)
+    assert tab.pressed == []
