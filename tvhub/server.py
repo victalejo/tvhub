@@ -14,7 +14,7 @@ from aiohttp import WSMsgType, web
 from . import watchdog
 from .cdp import TabClient
 from .commands import parse_message
-from .config import APPS, CDP_PORT, HUB_PORT, load_secrets
+from .config import APPS, APPS_BY_ID, CDP_PORT, HUB_PORT, load_secrets
 from .controller import HOME_URL, Controller
 from .system import keep_chromium
 
@@ -93,6 +93,30 @@ async def launch_api(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+async def recent_api(request: web.Request) -> web.Response:
+    """Lo último visto en cada app, para el botón «Continuar»."""
+    if not _is_local(request) and not _authorized(request):
+        raise web.HTTPForbidden()
+    items = []
+    for e in request.app["ctl"].recent.items():
+        app = APPS_BY_ID.get(e["id"])
+        if app:
+            items.append({"id": app.id, "name": app.name, "color": app.color, "title": e["title"]})
+    return web.json_response({"recent": items})
+
+
+async def resume_api(request: web.Request) -> web.Response:
+    """Lo usa la pantalla de inicio de la TV (solo localhost y desde su propia página)."""
+    if not _is_local(request) or not _same_origin(request):
+        raise web.HTTPForbidden()
+    try:
+        cmd = parse_message({"t": "resume", "id": request.match_info["app"]})
+    except ValueError:
+        raise web.HTTPNotFound()
+    asyncio.create_task(_safe(request.app["ctl"].handle(cmd)))
+    return web.json_response({"ok": True})
+
+
 async def cast_api(request: web.Request) -> web.Response:
     """Enviar a la TV desde un atajo de iOS: POST con {"url": ...} (o campo de formulario)."""
     if not _authorized(request) or not _same_origin(request):
@@ -151,6 +175,7 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
 async def _startup(app: web.Application) -> None:
     app["stop"] = asyncio.Event()
     app["chromium"] = asyncio.create_task(keep_chromium(app["stop"]))
+    app["tracker"] = asyncio.create_task(app["ctl"].track(app["stop"]))
     app["watchdog"] = asyncio.create_task(watchdog.run(app["tab"], HOME_URL, app["stop"]))
 
 
@@ -174,6 +199,8 @@ def build_app(start_chromium: bool = True) -> web.Application:
         web.get("/api/apps", apps_api),
         web.post("/api/launch/{app}", launch_api),
         web.post("/api/cast", cast_api),
+        web.get("/api/recent", recent_api),
+        web.post("/api/resume/{app}", resume_api),
         web.get("/ws", ws_handler),
         web.static("/static", WEB / "static"),
     ])

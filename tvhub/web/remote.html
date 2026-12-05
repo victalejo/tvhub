@@ -66,6 +66,7 @@
   <div id="status"><span id="dot"></span><span id="statusText">Conectando…</span></div>
 </header>
 
+<div class="apps" id="recent"></div>
 <div class="apps" id="apps"></div>
 
 <form class="kb" id="cast">
@@ -191,6 +192,19 @@
       box.appendChild(b);
     }
   }).catch(() => toast('No se pudieron cargar las apps'));
+
+  // Continuar: lo último visto en cada app
+  fetch('/api/recent' + auth).then(r => r.json()).then(({ recent }) => {
+    const box = document.getElementById('recent');
+    for (const a of recent) {
+      const b = document.createElement('button');
+      b.className = 'app'; b.textContent = '▶ ' + a.name;
+      if (a.title) b.title = a.title;
+      b.style.background = a.color;
+      b.addEventListener('click', () => send({ t: 'resume', id: a.id }));
+      box.appendChild(b);
+    }
+  }).catch(() => {});
 
   // Trackpad
   const pad = document.getElementById('pad');

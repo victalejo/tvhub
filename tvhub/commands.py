@@ -36,7 +36,7 @@ KEY_DEFS: dict[str, tuple[str, str, int]] = {
 
 @dataclass(frozen=True)
 class Command:
-    kind: str  # key | app | cast | move | click | scroll | text | vol
+    kind: str  # key | app | cast | resume | move | click | scroll | text | vol
     value: Any = None
 
 
@@ -68,6 +68,11 @@ def parse_message(raw: Any) -> Command:
         if app_id not in APPS_BY_ID:
             raise ValueError("app desconocida")
         return Command("app", app_id)
+    if t == "resume":
+        app_id = raw.get("id")
+        if app_id not in APPS_BY_ID:
+            raise ValueError("app desconocida")
+        return Command("resume", app_id)
     if t == "cast":
         return Command("cast", resolve_cast(raw.get("url")))
     if t == "move":

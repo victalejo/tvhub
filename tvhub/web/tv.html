@@ -21,6 +21,8 @@
     transform: scale(.94); opacity: .75; outline: none;
     transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease; }
   .tile:focus { transform: scale(1); opacity: 1; box-shadow: 0 0 0 .35vw var(--focus), 0 2vw 4vw rgba(0,0,0,.6); }
+  .tile small { display: block; font-size: 1.2vw; font-weight: 500; opacity: .85; margin-top: .3vw;
+    max-width: 17vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   footer { color: var(--muted); font-size: 1.2vw; }
 </style>
 </head>
@@ -46,7 +48,28 @@
     fetch('/api/launch/' + encodeURIComponent(id), { method: 'POST' }).catch(() => {});
   }
 
-  fetch('/api/apps').then(r => r.json()).then(({ apps }) => {
+  function tileText(b, big, small) {
+    const t = document.createElement('div');
+    t.textContent = big;
+    b.appendChild(t);
+    if (small) { const s = document.createElement('small'); s.textContent = small; t.appendChild(s); }
+  }
+
+  Promise.all([
+    fetch('/api/apps').then(r => r.json()),
+    fetch('/api/recent').then(r => r.json()).catch(() => ({ recent: [] })),
+  ]).then(([{ apps }, { recent }]) => {
+    const last = recent && recent[0];
+    if (last) {
+      const b = document.createElement('button');
+      b.className = 'tile';
+      tileText(b, '▶ Continuar', last.title ? `${last.name} · ${last.title}` : last.name);
+      b.style.background = `linear-gradient(135deg, ${last.color}, #111)`;
+      b.addEventListener('click', () => {
+        fetch('/api/resume/' + encodeURIComponent(last.id), { method: 'POST' }).catch(() => {});
+      });
+      grid.appendChild(b);
+    }
     for (const a of apps) {
       const b = document.createElement('button');
       b.className = 'tile';
@@ -55,8 +78,9 @@
       b.addEventListener('click', () => launch(a.id));
       grid.appendChild(b);
     }
-    const last = sessionStorage.getItem('tvhub-focus');
-    (grid.children[Number(last) || 0] || grid.firstChild)?.focus();
+    const saved = sessionStorage.getItem('tvhub-focus');
+    const start = last ? 0 : Number(saved) || 0;
+    (grid.children[start] || grid.firstChild)?.focus();
   });
 
   document.addEventListener('keydown', (e) => {
