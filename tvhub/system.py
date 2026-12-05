@@ -79,11 +79,14 @@ def chromium_args() -> list[str]:
         "--no-first-run",
         "--noerrdialogs",
         "--disable-session-crashed-bubble",
-        "--disable-features=Translate,TranslateUI",
+        # WebRtcPipeWireCamera: Chromium pide la cámara al portal del escritorio, que
+        # muestra "Allow app to Use the Camera?" sobre la TV. La TV no tiene cámara.
+        "--disable-features=Translate,TranslateUI,WebRtcPipeWireCamera",
         "--deny-permission-prompts",  # nada de "¿permitir notificaciones/ubicación?"
         "--disable-notifications",
         "--autoplay-policy=no-user-gesture-required",
         "--password-store=basic",
+        "--hide-scrollbars",  # en una TV las barras de scroll solo estorban
     ]
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from .cast import resolve_cast
 from .config import APPS_BY_ID
 
 MAX_MOVE = 200
@@ -35,7 +36,7 @@ KEY_DEFS: dict[str, tuple[str, str, int]] = {
 
 @dataclass(frozen=True)
 class Command:
-    kind: str  # key | app | move | click | scroll | text | vol
+    kind: str  # key | app | cast | move | click | scroll | text | vol
     value: Any = None
 
 
@@ -67,6 +68,8 @@ def parse_message(raw: Any) -> Command:
         if app_id not in APPS_BY_ID:
             raise ValueError("app desconocida")
         return Command("app", app_id)
+    if t == "cast":
+        return Command("cast", resolve_cast(raw.get("url")))
     if t == "move":
         return Command("move", (_num(raw, "dx", MAX_MOVE), _num(raw, "dy", MAX_MOVE)))
     if t == "scroll":

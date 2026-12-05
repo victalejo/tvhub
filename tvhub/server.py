@@ -93,6 +93,27 @@ async def launch_api(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+async def cast_api(request: web.Request) -> web.Response:
+    """Enviar a la TV desde un atajo de iOS: POST con {"url": ...} (o campo de formulario)."""
+    if not _authorized(request) or not _same_origin(request):
+        raise web.HTTPForbidden()
+    try:
+        if request.content_type == "application/json":
+            body = await request.json()
+            raw = body.get("url") if isinstance(body, dict) else None
+        else:
+            raw = (await request.post()).get("url")
+        cmd = parse_message({"t": "cast", "url": raw})
+    except (ValueError, RecursionError) as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=400)
+    try:
+        await request.app["ctl"].handle(cmd)
+    except Exception:
+        log.exception("cast falló")
+        return web.json_response({"ok": False, "error": "La TV no respondió"}, status=502)
+    return web.json_response({"ok": True, "app": cmd.value[0]})
+
+
 async def _safe(coro) -> None:
     try:
         await coro
@@ -152,6 +173,7 @@ def build_app(start_chromium: bool = True) -> web.Application:
         web.get("/remote", remote_page),
         web.get("/api/apps", apps_api),
         web.post("/api/launch/{app}", launch_api),
+        web.post("/api/cast", cast_api),
         web.get("/ws", ws_handler),
         web.static("/static", WEB / "static"),
     ])

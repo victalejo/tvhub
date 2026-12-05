@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 
@@ -21,6 +22,7 @@ class Controller:
         self._tab = tab
         self._pointer = Pointer(tab)
         self._volume: Volume | None = None
+        self._profile_task: asyncio.Task | None = None
 
     def queue_move(self, dx: int, dy: int) -> None:
         """Camino rápido del trackpad: no espera a Chromium."""
@@ -33,6 +35,8 @@ class Controller:
             await self._change_volume(cmd.value)
         elif cmd.kind == "app":
             await self.launch(cmd.value)
+        elif cmd.kind == "cast":
+            await self.cast(*cmd.value)
         elif cmd.kind == "key":
             await self._key(cmd.value)
         elif cmd.kind == "text":
@@ -46,6 +50,39 @@ class Controller:
         app = APPS_BY_ID[app_id]
         self._pointer.invalidate_viewport()
         await self._tab.navigate(app.url, app.user_agent)
+
+    async def cast(self, app_id: str, url: str) -> None:
+        """Abre un enlace concreto (video, título) en la app que le corresponde."""
+        self._pointer.invalidate_viewport()
+        await self._tab.navigate(url, APPS_BY_ID[app_id].user_agent)
+        if self._profile_task:
+            self._profile_task.cancel()
+        if app_id == "youtube":
+            self._profile_task = asyncio.create_task(self._pick_youtube_profile())
+
+    async def _pick_youtube_profile(self, tries: int = 10, delay: float = 2.0) -> None:
+        """YouTube pide «¿Quién está viendo?» y retiene el link hasta elegir perfil.
+
+        Si tras cargar el link no estamos en el video, pulsa OK sobre el perfil enfocado
+        (el último usado); YouTube aplica entonces el destino guardado.
+        """
+        try:
+            for _ in range(tries):
+                await asyncio.sleep(delay)
+                state = await self._tab.evaluate(
+                    "JSON.stringify({h: location.hash, ready: document.readyState,"
+                    " playing: !!(document.querySelector('video') &&"
+                    " document.querySelector('video').duration)})")
+                st = json.loads(state or "{}")
+                if st.get("playing"):
+                    return
+                if st.get("ready") == "complete" and not st.get("h", "").startswith("#/watch"):
+                    await self._tab.press(*KEY_DEFS["ok"])
+                    return
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001
+            log.warning("no se pudo elegir el perfil de YouTube")
 
     async def go_home(self) -> None:
         self._pointer.invalidate_viewport()

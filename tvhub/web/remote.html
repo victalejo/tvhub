@@ -68,6 +68,11 @@
 
 <div class="apps" id="apps"></div>
 
+<form class="kb" id="cast">
+  <input id="castInput" type="url" inputmode="url" placeholder="Pegar link de YouTube, Netflix…" autocomplete="off" enterkeyhint="go">
+  <button type="submit">▶ TV</button>
+</form>
+
 <div class="tabs">
   <button class="active" data-tab="nav">Control</button>
   <button data-tab="mouse">Trackpad</button>
@@ -226,6 +231,15 @@
     if (input.value) send({ t: 'text', s: input.value });
     send({ t: 'key', k: 'enter' });
     input.value = '';
+  });
+
+  // Enviar a la TV: pegar un link
+  document.getElementById('cast').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('castInput');
+    if (!input.value.trim()) return;
+    send({ t: 'cast', url: input.value.trim() });
+    input.value = ''; input.blur();
   });
 
   connect();
