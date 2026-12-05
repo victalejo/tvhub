@@ -153,3 +153,15 @@ async def test_resume_api_rechaza_otro_origen_y_app_mala(client):
     r = await client.post("/api/resume/nada",
                           headers={"Origin": f"http://{client.host}:{client.port}"})
     assert r.status == 404
+
+
+@pytest.mark.parametrize("title,app,expected", [
+    ("Dark — Netflix", "Netflix", "Dark"),
+    ("Netflix", "Netflix", ""),
+    ("YouTube on TV", "YouTube", ""),
+    ("Rick Astley - Never Gonna Give You Up - YouTube", "YouTube", "Rick Astley — Never Gonna Give You Up"),
+    ("Sin separador", "Netflix", "Sin separador"),
+])
+def test_clean_title(title, app, expected):
+    from tvhub.recent import clean_title
+    assert clean_title(title, app) == expected

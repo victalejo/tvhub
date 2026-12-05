@@ -16,6 +16,7 @@ from .cdp import TabClient
 from .commands import parse_message
 from .config import APPS, APPS_BY_ID, CDP_PORT, HUB_PORT, load_secrets
 from .controller import HOME_URL, Controller
+from .recent import clean_title
 from .system import keep_chromium
 
 log = logging.getLogger("tvhub")
@@ -101,7 +102,7 @@ async def recent_api(request: web.Request) -> web.Response:
     for e in request.app["ctl"].recent.items():
         app = APPS_BY_ID.get(e["id"])
         if app:
-            items.append({"id": app.id, "name": app.name, "color": app.color, "title": e["title"]})
+            items.append({"id": app.id, "name": app.name, "color": app.color, "title": clean_title(e["title"], app.name)})
     return web.json_response({"recent": items})
 
 

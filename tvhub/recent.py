@@ -38,6 +38,16 @@ def resumable(url: str) -> str | None:
     return app_id
 
 
+_SEPARATORS = re.compile(r"\s+[—–|-]\s+")
+
+
+def clean_title(title: str, app_name: str) -> str:
+    """Quita el nombre de la app y títulos genéricos: «Dark — Netflix» → «Dark»; «YouTube on TV» → «»."""
+    generic = {app_name.lower(), f"{app_name.lower()} on tv"}
+    parts = [p for p in _SEPARATORS.split(title.strip()) if p.lower() not in generic]
+    return " — ".join(parts)[:MAX_TITLE]
+
+
 class RecentStore:
     """Una entrada por app en ~/.config/tvhub/recent.json (historial: solo lectura del dueño)."""
 
