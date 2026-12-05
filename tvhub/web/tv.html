@@ -14,15 +14,18 @@
   #clock { font-size: 3vw; font-weight: 300; font-variant-numeric: tabular-nums; }
   #date { color: var(--muted); font-size: 1.4vw; margin-top: .6vh; }
   main { flex: 1; display: flex; align-items: center; }
-  .grid { display: flex; gap: 2.4vw; }
-  .tile { width: 19.5vw; aspect-ratio: 16/9; border-radius: 1.4vw; border: 0;
-    display: flex; align-items: flex-end; padding: 1.6vw; font: inherit;
-    font-size: 2.2vw; font-weight: 700; color: #fff; cursor: none;
+  .grid { display: flex; gap: 2vw; width: 100%; }
+  /* Los botones se reparten el ancho: caben 5 (Continuar + 4 apps) sin salirse de la pantalla. */
+  .tile { flex: 1 1 0; min-width: 0; max-width: 19.5vw; aspect-ratio: 16/9; border-radius: 1.4vw;
+    border: 0; display: flex; align-items: flex-end; padding: 1.3vw; font: inherit;
+    font-size: 1.9vw; font-weight: 700; color: #fff; cursor: none;
     transform: scale(.94); opacity: .75; outline: none;
     transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease; }
   .tile:focus { transform: scale(1); opacity: 1; box-shadow: 0 0 0 .35vw var(--focus), 0 2vw 4vw rgba(0,0,0,.6); }
-  .tile small { display: block; font-size: 1.2vw; font-weight: 500; opacity: .85; margin-top: .3vw;
-    max-width: 17vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile > div { min-width: 0; max-width: 100%; overflow: hidden; text-align: left; white-space: nowrap;
+    text-overflow: ellipsis; }
+  .tile small { display: block; font-size: 1.1vw; font-weight: 500; opacity: .85; margin-top: .3vw;
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   footer { color: var(--muted); font-size: 1.2vw; }
 </style>
 </head>
@@ -93,6 +96,7 @@
     else return;
     e.preventDefault();
     tiles[i]?.focus();
+    tiles[i]?.scrollIntoView({ inline: 'center', block: 'nearest' });
     try { sessionStorage.setItem('tvhub-focus', String(i)); } catch (_) {}
   });
 </script>
