@@ -48,7 +48,7 @@ con una app web: cruceta, trackpad, teclado y volumen.
 ## Instalación (Raspberry Pi OS / Debian 13, escritorio labwc)
 
 ```bash
-sudo apt install ./tvhub_0.1.0_all.deb
+sudo apt install ./tvhub_0.3.0_all.deb
 tvhub-setup            # como tu usuario, sin sudo; opcional: tvhub-setup HDMI-A-2
 ```
 
