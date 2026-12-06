@@ -30,6 +30,8 @@ class App:
     url: str = ""
     hosts: tuple[str, ...] = ()
     user_agent: str | None = None
+    # Sitios que bloquean ARM (403): se presentan como Linux de otra arquitectura.
+    spoof_arch: str | None = None
     back: str = "history"  # "history" o nombre de tecla
     playpause: str = "MediaPlayPause"
     spatial_nav: bool = False  # flechas/OK con navegación tipo TV (páginas hechas para mouse)
@@ -77,6 +79,7 @@ APPS: tuple[App, ...] = (
         kind="web",
         url="https://www.paramountplus.com/",
         hosts=("paramountplus.com",),
+        spoof_arch="x86_64",  # con "aarch64" el inicio de sesión responde 403
         back="history",
         playpause=" ",
         spatial_nav=True,

@@ -41,6 +41,8 @@ final class RemoteClient {
     private(set) var volume: Volume?
     /// nil = no hay video en la TV (o aún no se ha preguntado).
     private(set) var media: MediaState?
+    /// Títulos de la cola de YouTube, en orden (vacío si el título aún no se conoce).
+    private(set) var queue: [String] = []
     /// Último aviso para mostrar (error de la TV, sin conexión…). Cambia el id en cada aviso.
     private(set) var notice: (id: UUID, text: String)?
 
@@ -166,6 +168,9 @@ final class RemoteClient {
                 media = nil
             }
         }
+        if let q = obj["queue"] as? [[String: Any]] {
+            queue = q.map { $0["title"] as? String ?? "" }
+        }
         if let v = obj["volume"] as? [String: Any],
            let percent = v["percent"] as? Int, let muted = v["muted"] as? Bool {
             volume = Volume(percent: percent, muted: muted)
@@ -211,6 +216,24 @@ final class RemoteClient {
     func refreshMedia() {
         guard status == .online else { return }
         send(["t": "media", "a": "status"])
+    }
+    /// Manda un enlace a la TV: reproducirlo ya o agregarlo a la cola (el servidor valida el enlace).
+    func cast(_ link: String, queue: Bool) {
+        send(["t": "cast", "url": link, "mode": queue ? "queue" : "now"])
+    }
+
+    // Cola: se refleja al instante en el celular; el servidor confirma con el estado real.
+    func skipQueue() { send(["t": "queue", "a": "skip"]) }
+    func clearQueue() { queue = []; send(["t": "queue", "a": "clear"]) }
+    func removeFromQueue(at index: Int) {
+        guard queue.indices.contains(index) else { return }
+        queue.remove(at: index)
+        send(["t": "queue", "a": "remove", "i": index])
+    }
+    func moveInQueue(from index: Int, to destination: Int) {
+        guard queue.indices.contains(index), queue.indices.contains(destination), index != destination else { return }
+        queue.insert(queue.remove(at: index), at: destination)
+        send(["t": "queue", "a": "move", "i": index, "to": destination])
     }
     func scroll(_ dy: Double) { send(["t": "scroll", "dy": Int(dy.rounded())]) }
 

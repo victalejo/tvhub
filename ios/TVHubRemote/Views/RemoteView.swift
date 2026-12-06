@@ -7,7 +7,7 @@ struct RemoteView: View {
     @State private var showKeyboard = false
     @State private var confirmUnpair = false
 
-    enum Tab: String, CaseIterable { case control = "Control", player = "Reproductor", trackpad = "Trackpad" }
+    enum Tab: String, CaseIterable { case control = "Control", player = "Reproductor", queue = "Cola", trackpad = "Trackpad" }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -22,6 +22,7 @@ struct RemoteView: View {
                 switch tab {
                 case .control: ControlPanel()
                 case .player: PlayerPanel()
+                case .queue: QueuePanel()
                 case .trackpad: TrackpadPanel()
                 }
             }
@@ -216,5 +217,110 @@ struct KeyboardSheet: View {
         remote.type(text)
         text = ""
         dismiss()
+    }
+}
+
+/// Cola de YouTube: quitar con deslizar, reordenar arrastrando (botón Editar), saltar y vaciar.
+struct QueuePanel: View {
+    @Environment(RemoteClient.self) private var remote
+    @State private var editing = false
+    @State private var confirmClear = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            LinkBar()
+            list
+        }
+    }
+
+    @ViewBuilder private var list: some View {
+        if remote.queue.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "list.bullet").font(.largeTitle)
+                Text("La cola está vacía").font(.headline)
+                Text("Pega un link de YouTube arriba o compártelo desde otra app.")
+                    .font(.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(Theme.muted)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            VStack(spacing: 10) {
+                HStack {
+                    Button(editing ? "Listo" : "Editar") { editing.toggle() }
+                    Spacer()
+                    Button("Siguiente", systemImage: "forward.end.fill") { remote.skipQueue() }
+                    Button("Vaciar", role: .destructive) { confirmClear = true }.padding(.leading, 12)
+                }
+                .font(.subheadline.weight(.semibold))
+                List {
+                    ForEach(Array(remote.queue.enumerated()), id: \.offset) { index, title in
+                        Text(title.isEmpty ? "Video de YouTube" : title)
+                            .lineLimit(2)
+                            .listRowBackground(Theme.card)
+                    }
+                    .onDelete { offsets in
+                        for index in offsets.sorted(by: >) { remote.removeFromQueue(at: index) }
+                    }
+                    .onMove { source, destination in
+                        guard let from = source.first else { return }
+                        remote.moveInQueue(from: from, to: destination > from ? destination - 1 : destination)
+                    }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .environment(\.editMode, .constant(editing ? .active : .inactive))
+            }
+            .confirmationDialog("¿Vaciar la cola?", isPresented: $confirmClear, titleVisibility: .visible) {
+                Button("Vaciar", role: .destructive) { remote.clearQueue() }
+            }
+        }
+    }
+}
+
+/// Pegar o escribir un enlace y mandarlo a la TV (ya mismo o a la cola).
+struct LinkBar: View {
+    @Environment(RemoteClient.self) private var remote
+    @State private var link = ""
+    @FocusState private var focused: Bool
+
+    private var trimmed: String { link.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                TextField("Link de YouTube, Netflix…", text: $link)
+                    .focused($focused)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .onSubmit { send(queue: false) }
+                if let clip = UIPasteboard.general.string, link.isEmpty, !clip.isEmpty {
+                    Button("Pegar") { link = clip }.font(.subheadline.weight(.semibold))
+                }
+            }
+            .padding(12)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            HStack(spacing: 10) {
+                Button { send(queue: false) } label: {
+                    Label("Reproducir ahora", systemImage: "play.fill").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                Button { send(queue: true) } label: {
+                    Label("A la cola", systemImage: "text.badge.plus").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+            .disabled(trimmed.isEmpty)
+        }
+    }
+
+    /// Tras encolar se deja el campo vacío pero el teclado abierto, para pegar el siguiente.
+    private func send(queue: Bool) {
+        guard !trimmed.isEmpty else { return }
+        remote.cast(trimmed, queue: queue)
+        Haptics.press()
+        link = ""
+        if !queue { focused = false }
     }
 }

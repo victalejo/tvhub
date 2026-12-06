@@ -61,6 +61,14 @@
   .kb { display: flex; gap: 8px; }
   .kb input { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--card2);
     border-radius: 12px; color: var(--fg); padding: 13px; font-size: 16px; }
+  .kb button.alt { background: var(--card2); }
+  #queue { background: var(--card); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  #queue .qhead { display: flex; justify-content: space-between; align-items: center; }
+  #queue .qhead button { border: 0; background: none; color: var(--accent); font: 600 13px inherit; padding: 4px 6px; }
+  #qList { margin: 6px 0 0; padding-left: 22px; }
+  #qList li { padding: 4px 0; }
+  #qList li span { display: inline-block; max-width: 78%; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #qList li button { float: right; border: 0; background: none; color: var(--muted); font-size: 16px; }
   .kb button { border: 0; border-radius: 12px; background: var(--accent); color: #fff; padding: 0 16px; font: 600 15px inherit; }
   #toast { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom));
     background: var(--danger); color: #fff; padding: 12px; border-radius: 12px; font-size: 14px;
@@ -79,7 +87,12 @@
 <form class="kb" id="cast">
   <input id="castInput" type="url" inputmode="url" placeholder="Pegar link de YouTube, Netflix…" autocomplete="off" enterkeyhint="go">
   <button type="submit">▶ TV</button>
+  <button type="button" id="castQueue" class="alt">+ Cola</button>
 </form>
+<div id="queue" hidden>
+  <div class="qhead"><b>En cola</b><span><button type="button" id="qSkip">⏭ Siguiente</button><button type="button" id="qClear">Vaciar</button></span></div>
+  <ol id="qList"></ol>
+</div>
 
 <div class="tabs">
   <button class="active" data-tab="nav">Control</button>
@@ -161,6 +174,21 @@
     document.getElementById('volText').textContent = v.muted ? 'Silencio' : `${v.percent}%`;
   }
 
+  function showQueue(q) {
+    document.getElementById('queue').hidden = !q.length;
+    const list = document.getElementById('qList');
+    list.replaceChildren(...q.map((item, i) => {
+      const li = document.createElement('li');
+      const t = document.createElement('span');
+      t.textContent = item.title || 'Video de YouTube';
+      const x = document.createElement('button');
+      x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar de la cola');
+      x.addEventListener('click', () => send({ t: 'queue', a: 'remove', i }));
+      li.append(t, x);
+      return li;
+    }));
+  }
+
   function setStatus(on) {
     dot.classList.toggle('on', on);
     statusText.textContent = on ? 'Conectado' : 'Sin conexión';
@@ -175,6 +203,7 @@
       if (d.error) toast(d.error);
       if (d.volume) showVolume(d.volume);
       if ('media' in d) showMedia(d.media);
+      if ('queue' in d) showQueue(d.queue);
     };
     ws.onclose = () => {
       setStatus(false);
@@ -309,6 +338,14 @@
     send({ t: 'cast', url: input.value.trim() });
     input.value = ''; input.blur();
   });
+  document.getElementById('castQueue').addEventListener('click', () => {
+    const input = document.getElementById('castInput');
+    if (!input.value.trim()) return;
+    send({ t: 'cast', url: input.value.trim(), mode: 'queue' });
+    input.value = '';  // sin cerrar el teclado: se pueden pegar varios seguidos
+  });
+  document.getElementById('qSkip').addEventListener('click', () => send({ t: 'queue', a: 'skip' }));
+  document.getElementById('qClear').addEventListener('click', () => send({ t: 'queue', a: 'clear' }));
 
   connect();
 })();

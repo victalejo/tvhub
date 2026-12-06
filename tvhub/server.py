@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import hmac
 import json
@@ -101,17 +102,21 @@ async def cast_api(request: web.Request) -> web.Response:
         if request.content_type == "application/json":
             body = await request.json()
             raw = body.get("url") if isinstance(body, dict) else None
+            mode = body.get("mode", "now") if isinstance(body, dict) else "now"
         else:
-            raw = (await request.post()).get("url")
-        cmd = parse_message({"t": "cast", "url": raw})
+            form = await request.post()
+            raw, mode = form.get("url"), form.get("mode", "now")
+        cmd = parse_message({"t": "cast", "url": raw, "mode": mode})
     except (ValueError, RecursionError) as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
     try:
-        await request.app["ctl"].handle(cmd)
+        queued = await request.app["ctl"].handle(cmd)
+    except MediaError as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=409)
     except Exception:
         log.exception("cast falló")
         return web.json_response({"ok": False, "error": "La TV no respondió"}, status=502)
-    return web.json_response({"ok": True, "app": cmd.value[0]})
+    return web.json_response({"ok": True, "app": cmd.value[0], "queued": bool(queued)})
 
 
 async def _safe(coro) -> None:
@@ -127,6 +132,27 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
     ws = web.WebSocketResponse(heartbeat=20)
     await ws.prepare(request)
     ctl: Controller = request.app["ctl"]
+    request.app["sockets"].add(ws)
+    try:
+        await _serve_socket(ws, ctl)
+    finally:
+        request.app["sockets"].discard(ws)
+    return ws
+
+
+def _broadcast(app: web.Application) -> None:
+    """La cola cambia sola (termina un video, llega un título): avisa a todos los celulares."""
+    state = app["ctl"].state()
+    for ws in list(app["sockets"]):
+        asyncio.create_task(_send_quiet(ws, state))
+
+
+async def _send_quiet(ws: web.WebSocketResponse, text: str) -> None:
+    with contextlib.suppress(Exception):
+        await ws.send_str(text)
+
+
+async def _serve_socket(ws: web.WebSocketResponse, ctl: Controller) -> None:
     await ws.send_str(ctl.state())
     async for msg in ws:
         if msg.type != WSMsgType.TEXT:
@@ -147,7 +173,6 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
             log.exception("comando %s falló", cmd)
             await ws.send_str(json.dumps({"error": "La TV no respondió"}))
         await ws.send_str(ctl.state())
-    return ws
 
 
 async def _startup(app: web.Application) -> None:
@@ -169,6 +194,8 @@ def build_app(start_chromium: bool = True) -> web.Application:
     app["secrets"] = secrets
     app["tab"] = tab
     app["ctl"] = Controller(tab)
+    app["sockets"] = set()
+    app["ctl"].on_change = lambda: _broadcast(app)
     app.add_routes([
         web.get("/tv", tv_page),
         web.get("/p/{token}", pair),

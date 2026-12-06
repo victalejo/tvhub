@@ -18,6 +18,10 @@ MAX_POSITION = 24 * 3600  # posición absoluta: hasta 24 h
 MEDIA_ACTIONS = {"status": False, "playpause": False, "seek": True, "seekto": True,
                  "next": False, "subs": False, "skip": False}
 
+# Cola de reproducción: acción -> si lleva índice ("i"; «move» también "to")
+QUEUE_ACTIONS = {"skip": False, "clear": False, "remove": True, "move": True}
+MAX_QUEUE = 50
+
 NAV_KEYS = ("up", "down", "left", "right", "ok", "back", "home", "playpause",
             "rewind", "forward", "info", "menu", "backspace", "enter")
 
@@ -42,7 +46,7 @@ KEY_DEFS: dict[str, tuple[str, str, int]] = {
 
 @dataclass(frozen=True)
 class Command:
-    kind: str  # key | app | cast | move | click | scroll | text | vol | media
+    kind: str  # key | app | cast | enqueue | queue | move | click | scroll | text | vol | media
     value: Any = None
 
 
@@ -75,7 +79,30 @@ def parse_message(raw: Any) -> Command:
             raise ValueError("app desconocida")
         return Command("app", app_id)
     if t == "cast":
-        return Command("cast", resolve_cast(raw.get("url")))
+        mode = raw.get("mode", "now")
+        if mode not in ("now", "queue"):
+            raise ValueError("modo inválido")
+        target = resolve_cast(raw.get("url"))
+        if mode == "now":
+            return Command("cast", target)
+        if target[0] != "youtube":
+            raise ValueError("La cola solo funciona con enlaces de YouTube")
+        return Command("enqueue", target)
+    if t == "queue":
+        a = raw.get("a")
+        if a not in QUEUE_ACTIONS:
+            raise ValueError("acción de cola desconocida")
+        if not QUEUE_ACTIONS[a]:
+            return Command("queue", (a, 0))
+        i = raw.get("i")
+        if isinstance(i, bool) or not isinstance(i, int) or not 0 <= i < MAX_QUEUE:
+            raise ValueError("posición inválida")
+        if a == "move":  # i = posición actual, to = posición nueva
+            to = raw.get("to")
+            if isinstance(to, bool) or not isinstance(to, int) or not 0 <= to < MAX_QUEUE:
+                raise ValueError("posición inválida")
+            return Command("queue", (a, i, to))
+        return Command("queue", (a, i))
     if t == "move":
         return Command("move", (_num(raw, "dx", MAX_MOVE), _num(raw, "dy", MAX_MOVE)))
     if t == "scroll":

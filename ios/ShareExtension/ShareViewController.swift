@@ -6,6 +6,23 @@ final class ShareViewController: UIViewController {
     private let card = UIView()
     private let label = UILabel()
     private let spinner = UIActivityIndicatorView(style: .medium)
+    private let choices = UIStackView()
+
+    private func choiceButton(_ title: String, mode: String, primary: Bool) -> UIButton {
+        var config: UIButton.Configuration = primary ? .filled() : .gray()
+        config.title = title
+        config.cornerStyle = .large
+        let button = UIButton(configuration: config)
+        button.addAction(UIAction { [weak self] _ in self?.choose(mode) }, for: .touchUpInside)
+        return button
+    }
+
+    private func choose(_ mode: String) {
+        choices.isHidden = true
+        label.text = mode == "queue" ? "Agregando a la cola…" : "Enviando a la TV…"
+        spinner.startAnimating()
+        Task { await run(mode: mode) }
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -16,10 +33,21 @@ final class ShareViewController: UIViewController {
         label.font = .systemFont(ofSize: 16, weight: .semibold)
         label.numberOfLines = 0
         label.textAlignment = .center
-        label.text = "Enviando a la TV…"
+        label.text = "¿Qué hago con este enlace?"
         spinner.color = .white
-        spinner.startAnimating()
-        let stack = UIStackView(arrangedSubviews: [spinner, label])
+        spinner.hidesWhenStopped = true
+        choices.axis = .vertical
+        choices.spacing = 8
+        choices.addArrangedSubview(choiceButton("▶ Reproducir ahora", mode: "now", primary: true))
+        choices.addArrangedSubview(choiceButton("＋ Agregar a la cola", mode: "queue", primary: false))
+        let cancel = UIButton(type: .system)
+        cancel.setTitle("Cancelar", for: .normal)
+        cancel.tintColor = UIColor(white: 0.7, alpha: 1)
+        cancel.addAction(UIAction { [weak self] _ in
+            self?.extensionContext?.cancelRequest(withError: NSError(domain: NSCocoaErrorDomain, code: NSUserCancelledError))
+        }, for: .touchUpInside)
+        choices.addArrangedSubview(cancel)
+        let stack = UIStackView(arrangedSubviews: [spinner, label, choices])
         stack.axis = .vertical
         stack.spacing = 12
         stack.alignment = .center
@@ -37,10 +65,9 @@ final class ShareViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 24),
             stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -24),
         ])
-        Task { await run() }
     }
 
-    private func run() async {
+    private func run(mode: String) async {
         guard let pairing = PairingStore.load() else {
             return finish("Abre TV Hub y vincula la TV primero", ok: false)
         }
@@ -48,8 +75,8 @@ final class ShareViewController: UIViewController {
             return finish("No encontré un enlace para enviar", ok: false)
         }
         do {
-            try await send(raw, to: pairing)
-            finish("Enviado a la TV ✓", ok: true)
+            let queued = try await send(raw, mode: mode, to: pairing)
+            finish(queued ? "Agregado a la cola ✓" : "Enviado a la TV ✓", ok: true)
         } catch let error as CastError {
             finish(error.message, ok: false)
         } catch {
@@ -59,18 +86,20 @@ final class ShareViewController: UIViewController {
 
     private struct CastError: Error { let message: String }
 
-    private func send(_ raw: String, to pairing: Pairing) async throws {
+    /// Devuelve true si el enlace quedó en la cola (y no se reprodujo de inmediato).
+    private func send(_ raw: String, mode: String, to pairing: Pairing) async throws -> Bool {
         var req = URLRequest(url: pairing.url("/api/cast"))
         req.httpMethod = "POST"
         req.timeoutInterval = 8
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["url": raw])
+        req.httpBody = try JSONSerialization.data(withJSONObject: ["url": raw, "mode": mode])
         let (data, resp) = try await URLSession.shared.data(for: req)
         guard let code = (resp as? HTTPURLResponse)?.statusCode else { throw CastError(message: "Respuesta inválida") }
         guard code == 200 else {
             let msg = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
             throw CastError(message: msg ?? (code == 403 ? "La TV rechazó la vinculación. Vuelve a vincular." : "La TV no respondió"))
         }
+        return (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["queued"] as? Bool ?? false
     }
 
     /// Primer enlace (o texto con enlace) de lo que se está compartiendo.

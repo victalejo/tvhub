@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import os
@@ -43,7 +44,8 @@ def chromium_major(dpkg_version: str) -> str | None:
     return m.group(1) if m else None
 
 
-def linux_user_agent() -> str:
+@functools.cache
+def linux_user_agent(arch: str = "aarch64") -> str:
     """User-agent de Linux ARM coherente con el Widevine de Linux que baja Chromium.
 
     La Chromium de Raspberry Pi se presenta como ChromeOS; con el CDM de Linux,
@@ -61,7 +63,7 @@ def linux_user_agent() -> str:
     if major is None:
         log.warning("no se pudo leer la versión de Chromium; uso 149")
         major = "149"
-    return (f"Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 "
+    return (f"Mozilla/5.0 (X11; Linux {arch}) AppleWebKit/537.36 "
             f"(KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36")
 
 

@@ -35,7 +35,14 @@ con una app web: cruceta, trackpad, teclado y volumen.
 ## Enviar a la TV desde el celular
 
 - **Desde el control**: pega un link en el campo «Pegar link…» y toca **▶ TV**.
-- **Desde la hoja de compartir de iOS** (YouTube, Netflix, Safari…): crea un atajo en
+- **Cola de reproducción** (solo YouTube): toca **+ Cola** en vez de ▶ TV y pega varios
+  links seguidos; se reproducen en orden al terminar cada video (los anuncios no cuentan).
+  Si la TV no está viendo YouTube, el primero arranca de inmediato. La lista aparece bajo
+  el campo, con ✕ para quitar, **Siguiente** y **Vaciar**. «▶ TV» reproduce ya sin
+  borrar la cola. La cola vive en la memoria del hub: se pierde si se reinicia.
+- **Desde la app de iOS**: la hoja de compartir pregunta **Reproducir ahora** o
+  **Agregar a la cola**. En un atajo, añade `"mode": "queue"` al JSON para encolar.
+- **Desde la hoja de compartir con un atajo** (YouTube, Netflix, Safari…): crea un atajo en
   la app *Atajos* con estas acciones y activa *Mostrar en la hoja de compartir*
   (tipos: URLs y Texto):
   1. **Obtener contenido de URL** → `http://<ip-de-la-pi>:8095/api/cast?s=<sesión>`,
